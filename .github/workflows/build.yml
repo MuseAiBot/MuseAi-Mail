@@ -63,7 +63,7 @@ jobs:
           cd artifacts
           sha256sum * > SHA256SUMS-windows.txt
           cat SHA256SUMS-windows.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: MuseAi-Mail-windows-${{ env.VERSION }}
           path: artifacts/
@@ -106,7 +106,7 @@ jobs:
           cd artifacts
           sha256sum * > SHA256SUMS-linux.txt
           cat SHA256SUMS-linux.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: MuseAi-Mail-linux-${{ env.VERSION }}
           path: artifacts/
@@ -162,7 +162,7 @@ jobs:
           cd artifacts
           sha256sum * > SHA256SUMS-android.txt
           cat SHA256SUMS-android.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: MuseAi-Mail-android-${{ env.VERSION }}
           path: artifacts/
