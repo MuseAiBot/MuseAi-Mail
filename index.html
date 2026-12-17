@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MuseAi-Mail — every mail service, one clean frame</title>
+<meta name="description" content="Clean webview mail app for desktop and Android. Every mail service in its own isolated webview, sub-accounts GM1/GM2 renamed HUN/TAT, split 2/3 view. No ads, no bloat, no subscription begging.">
+<meta property="og:title" content="MuseAi-Mail — every mail service, one clean frame">
+<meta property="og:description" content="Clean webview mail app for desktop and Android. Every mail service in its own isolated webview, sub-accounts GM1/GM2 renamed HUN/TAT, split 2/3 view. No ads, no bloat, no subscription begging.">
+<meta property="og:image" content="docs/images/01-hero-split2.png">
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#070812;color:#f0f2ff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:#2a7fff}button{font:inherit;cursor:pointer;color:inherit;background:none;border:0}
+:focus-visible{outline:3px solid #2a7fff;outline-offset:2px}
+body{background:radial-gradient(900px 500px at 90% -10%,rgba(255,42,77,.22),transparent),radial-gradient(800px 600px at -10% 100%,rgba(42,127,255,.20),transparent),#070812}
+.top{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:18px 22px 8px}
+h1{font-size:clamp(38px,7vw,92px);letter-spacing:-.02em;margin:0;line-height:.95}
+.tag{color:#9ea6c8;font-size:clamp(15px,2vw,21px)}
+.crossed{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}
+.crossed span{position:relative;border:2px solid #9ea6c8;border-radius:12px;padding:6px 14px;color:#9ea6c8;font-weight:700}
+.crossed span::after{content:"";position:absolute;left:4px;right:4px;top:50%;height:4px;background:#ff2a4d;transform:rotate(-7deg)}
+.frame{display:grid;grid-template-columns:250px 1fr;gap:16px;padding:14px 22px;align-items:start}
+.rail{background:rgba(10,11,26,.92);border:1px solid #343a60;border-radius:20px;padding:14px;max-height:82vh;overflow:auto}
+.rail h2{font-size:14px;letter-spacing:.18em;color:#9ea6c8;margin:2px 4px 12px}
+.svc{margin-bottom:6px}.svchead{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:6px 4px;font-weight:700;border-radius:10px}
+.badge{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px;color:#fff;font-weight:800;font-size:14px;flex:0 0 auto}
+.sub{position:relative;display:flex;align-items:center;margin:6px 0 6px 44px;background:#161930;border:1px solid #343a60;border-radius:12px;padding:8px 12px}
+.sub.on{border-color:#2a7fff}.subname{font-weight:800;font-size:19px;text-align:left;flex:1}
+.pencil{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:2px solid #ff2a4d;color:#ff2a4d;background:#070812;line-height:1}
+.add{margin:6px 0 10px 44px;width:calc(100% - 44px);border:2px solid #34d399;color:#34d399;border-radius:12px;padding:9px;font-weight:800;text-align:left}
+.fwd{margin-top:16px;border:2px dashed #9ea6c8;border-radius:14px;padding:12px;color:#9ea6c8}
+.fwd strong{color:#ff2a4d;display:block;margin-bottom:6px}
+.toggle{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.toggle button{border:2px solid #343a60;border-radius:12px;padding:10px 16px;font-weight:800}
+.toggle button.on{background:#2a7fff;border-color:#2a7fff;color:#fff}
+.panes{display:grid;gap:14px}.view-stack{max-height:78vh;overflow:auto;padding-right:4px}
+.pane{background:#101224;border:1px solid #343a60;border-radius:20px;overflow:hidden}
+.pane header{position:relative;display:flex;gap:12px;align-items:center;background:#161930;padding:12px 16px}
+.ptitle{display:flex;flex-direction:column}.ptitle strong{font-size:clamp(20px,3vw,30px)}.ptitle small{color:#9ea6c8}
+.mock{margin-left:auto;color:#34d399;font-weight:800;font-size:13px;letter-spacing:.08em;padding-right:34px}
+.msgs{padding:12px;display:grid;gap:10px}
+.msg{display:flex;gap:12px;align-items:center;background:#0c0e1e;border:1px solid #262a4a;border-radius:14px;padding:12px}
+.msg small{display:block;color:#9ea6c8;margin-top:2px}.dot{width:26px;height:26px;border-radius:50%;flex:0 0 auto}
+section.block{padding:28px 22px;max-width:1200px;margin:auto}
+section.block h2{font-size:clamp(28px,4.5vw,52px);margin:0 0 12px}
+section.block p,section.block li{color:#c6cbe8;font-size:18px;line-height:1.55}
+.counts{display:flex;flex-wrap:wrap;gap:10px}.counts span{border:1px solid #343a60;border-radius:999px;padding:8px 14px;background:#101224}
+.counts b{color:#34d399}
+img.shot{width:100%;height:auto;border-radius:20px;border:1px solid #343a60;display:block;margin:16px 0}
+.dl{display:flex;flex-wrap:wrap;gap:12px}.dl a{background:#ff2a4d;color:#fff;text-decoration:none;font-weight:800;border-radius:14px;padding:14px 20px}
+.dl a.alt{background:#2a7fff}
+footer{padding:26px 22px 44px;color:#9ea6c8;max-width:1200px;margin:auto}
+@media (max-width:760px){.frame{grid-template-columns:1fr}.rail{max-height:none}.railList{display:block}.mock{display:none}h1{font-size:42px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1>MUSEAI-MAIL</h1><div class="tag">Every mail service. One clean frame. Desktop + Android.</div></div>
+  <div class="crossed" aria-label="What MuseAi-Mail does not have"><span>NO ADS</span><span>NO BLOAT</span><span>NO SUBSCRIPTION BEGGING</span><span>NO SOCIAL CLUTTER</span></div>
+</header>
+
+<main class="frame" aria-label="MuseAi-Mail mock demo">
+  <nav class="rail" aria-label="Mail services">
+    <h2>MAIL</h2>
+    <div id="railList" class="railList"></div>
+    <div class="fwd"><strong>FORWARDING ONLY</strong>
+      Cloudflare Email Routing, SimpleLogin, Duck aliases, Addy.io, Firefox Relay, iCloud Hide My Email.
+      No mailbox, so no fake inbox tile. Management link only.</div>
+  </nav>
+  <div>
+    <div class="toggle" role="group" aria-label="View mode">
+      <button data-view="single">SINGLE VIEW</button>
+      <button data-view="split2" class="on">SPLIT 2</button>
+      <button data-view="split3">SPLIT 3</button>
+      <button data-view="stack">STACK VIEW</button>
+    </div>
+    <div id="panes" class="panes view-split2"></div>
+    <p class="tag">Demo frame only — mock inboxes, no real login. In the app each pane is that service's own webmail in an isolated webview. Honest limit: 2–3 live webviews max, more gets heavy and slow. Try the <b>+</b> and the pencil in the upper right to rename HUN / TAT.</p>
+  </div>
+</main>
+
+<section class="block">
+  <h2>GM1 → GM2 → HUN / TAT</h2>
+  <img class="shot" src="docs/images/02-subaccounts-gm1-gm2.png" alt="Diagram showing GM1, tapping plus to create GM2, and the pencil icon renaming them to HUN and TAT">
+  <p>Click a service and GM1 opens under it. Tap <b>+</b> below it and GM2 appears. The pencil in the upper right corner renames them to match your emails — HUN, TAT, whatever yours are. Every sub-account is an isolated webview session, signed in separately.</p>
+  <img class="shot" src="docs/images/01-hero-split2.png" alt="MuseAi-Mail split 2 view with Gmail HUN on top and Gmail TAT below, dark service rail on the left">
+  <img class="shot" src="docs/images/03-split3-stack-single.png" alt="Single view, split 3 view, and stack view compared side by side">
+</section>
+
+<section class="block">
+  <h2>All mail services</h2>
+  <div class="counts">
+    <span><b>583</b> gross research rows</span><span><b>85</b> big webmail</span><span><b>22</b> privacy</span>
+    <span><b>38</b> disposable</span><span><b>76</b> self-hosted / clients</span><span><b>44</b> forwarding</span>
+    <span><b>61</b> business</span><span><b>237</b> ISP / regional</span><span><b>65</b> built-in + add by URL</span>
+  </div>
+  <img class="shot" src="docs/images/05-services-rail.png" alt="Service rail with thirteen mail services and dashed forwarding only entries at the bottom">
+  <p>Forwarding-only services have no mailbox to open. There is no login-with-Cloudflare mailbox — mail lands in a destination inbox, and MuseAi-Mail labels forwarding entries honestly instead of faking an inbox.</p>
+  <img class="shot" src="docs/images/06-anti-bloat.png" alt="Bloated mail app sidebar crossed out next to the clean MuseAi-Mail rail">
+</section>
+
+<section class="block">
+  <h2>Desktop + Android</h2>
+  <img class="shot" src="docs/images/04-desktop-android.png" alt="MuseAi-Mail on a desktop window and an Android phone with the same HUN and TAT accounts">
+  <p>Downloads live on GitHub Releases. Hashes are published with each release — verify before you install.</p>
+  <div class="dl">
+    <a href="https://github.com/MuseAiBot/MuseAi-Mail/releases">Download from GitHub Releases</a>
+    <a class="alt" href="https://github.com/MuseAiBot/MuseAi-Mail">Source on GitHub</a>
+  </div>
+  <ul>
+    <li>Windows: <code>MuseAi-Mail-Setup-0.1.0.exe</code> and a portable build</li>
+    <li>Linux: AppImage</li>
+    <li>Android: APK from the same release</li>
+  </ul>
+</section>
+
+<footer>
+  <p>MuseAi-Mail is a simple webview app. No IMAP/OAuth protocol client as the core — you sign in on each provider's own page, like a browser. That is why services with no IMAP still work here.</p>
+  <p>MIT licensed. Not affiliated with Google, Microsoft, Yahoo, Apple, Proton, or any mail provider named. Names are for identification only. Images on this page are mock frames, not screenshots of real inboxes.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
