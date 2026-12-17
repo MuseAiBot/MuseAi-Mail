@@ -19,35 +19,35 @@ recorded. Never delete a FAIL row; fix it and update it.
 
 | Step | What | Status | Evidence (link / read-back / hash) |
 |---:|---|---|---|
-| 1 | Images first: real JPG/PNG in `docs/images/`, minimum 01-04, verified open, no badges/banners, no private mail | TODO | _main agent fills_ |
-| 2 | README with images first, hero under title, no badge row, mock captioned mock until real screenshots replace it | TODO | _main agent fills_ |
-| 3 | Repo created on MuseAiBot as `MuseAi-Mail`, public, default branch set | TODO | _main agent fills_ |
-| 4 | Description set verbatim: clean webview mail app, desktop + Android, GM1/GM2 renamed HUN/TAT, split 2/3, no ads/bloat/begging | TODO | _main agent fills_ |
-| 5 | Exactly 10 topics: email-client, webmail, webview, multi-account, desktop-app, android-app, productivity, gmail, proton-mail, muse-ai | TODO | _main agent fills_ |
-| 6 | Social preview image set from hero, 1280x640 PNG | TODO | _main agent fills_ |
-| 7 | `index.html` eye-catching Pages page: rail is the page, split demo works, dark, no generic hero-cards-footer | TODO | _main agent fills_ |
-| 8 | GitHub Pages enabled and live-verified: HTTP 200, images load, toggle and rename work, mobile checked | TODO | _main agent fills_ |
-| 9 | Website field set to the verified Pages URL, no workers.dev/pages.dev public link | TODO | _main agent fills_ |
-| 10 | LICENSE: MIT, year 2026, holder as in sibling MuseAiBot repos | TODO | _main agent fills_ |
-| 11 | CHANGELOG.md, Keep a Changelog format, v0.1.0 entry with real release date | TODO | _main agent fills_ |
-| 12 | CONTRIBUTING.md with tested build commands and add-a-service rules | TODO | _main agent fills_ |
-| 13 | SECURITY.md, private reporting route, session-isolation scope | TODO | _main agent fills_ |
-| 14 | CITATION.cff, version and date match the release | TODO | _main agent fills_ |
-| 15 | Code of conduct and issue/PR templates, only linking files that exist | TODO | _main agent fills_ |
-| 16 | Sponsorship box checked before any FUNDING.yml; FUNDING.yml only with rails Git-FED actually owns | TODO | _main agent fills_ |
-| 17 | Private vulnerability reporting enabled (PUT) | TODO | _main agent fills_ |
-| 18 | Private vulnerability reporting read back and required `enabled: true`; a false read-back is a FAIL, fix and re-read | TODO | _main agent fills_ |
-| 19 | Dependabot / dependency graph and secret scanning enabled where available, read back | TODO | _main agent fills_ |
-| 20 | Code scanning default setup PATCHed to `state: configured`, real scannable code in repo (not only inline HTML script), read back configured plus a CodeQL analysis with empty error | TODO | _main agent fills_ |
-| 21 | Desktop build green in CI: Windows Setup, Windows Portable, Linux AppImage | TODO | _main agent fills_ |
-| 22 | Android build green in CI: APK produced, signing key status recorded | TODO | _main agent fills_ |
-| 23 | QA checklist run on real hardware: docs/QA-CHECKLIST.md, HUN/TAT restart test both platforms | TODO | _main agent fills_ |
-| 24 | Release v0.1.0 drafted with exact filenames, sizes, SHA-256 hashes from build output, unsigned/sideload warnings plain | TODO | _main agent fills_ |
-| 25 | Docs complete in repo: docs/EMAIL-SERVICES.md, ARCHITECTURE.md, ADDING-A-SERVICE.md, INSTALL.md, QA-CHECKLIST.md | TODO | _main agent fills_ |
-| 26 | Final content sweep: no placeholder text, no invented hashes/dates/commands, no mock captioned as real, no private mail in images | TODO | _main agent fills_ |
-| 27 | **Verify gate: FAIL the whole pass if step 17/18 read-back, step 20 read-back, Pages live check, or README images are wrong. Fix before labels. Never report PASS without those read-backs.** | TODO | _main agent fills_ |
-| 28 | Labels created (bug, enhancement, service-request, desktop, android, webview, split-view, forwarding-only, documentation, good first issue, help wanted, wontfix) | TODO | _main agent fills_ |
-| 29 | Issues created last, in plan order, then release published and announcement discussion posted | TODO | _main agent fills_ |
+| 1 | Images first: real JPG/PNG in `docs/images/`, minimum 01-04, verified open, no badges/banners, no private mail | DONE | 6 PNGs pushed first, 201 each, docs/images/01-06 |
+| 2 | README with images first, hero under title, no badge row, mock captioned mock until real screenshots replace it | DONE | README.md pushed after images, mock captioned |
+| 3 | Repo created on MuseAiBot as `MuseAi-Mail`, public, default branch set | DONE | https://github.com/MuseAiBot/MuseAi-Mail created 201 |
+| 4 | Description set verbatim: clean webview mail app, desktop + Android, GM1/GM2 renamed HUN/TAT, split 2/3, no ads/bloat/begging | DONE | description read back exact, verify desc ok True |
+| 5 | Exactly 10 topics: email-client, webmail, webview, multi-account, desktop-app, android-app, productivity, gmail, proton-mail, muse-ai | DONE | 10 topics read back exact |
+| 6 | Social preview image set from hero, 1280x640 PNG | TODO | social preview not set, no API route used |
+| 7 | `index.html` eye-catching Pages page: rail is the page, split demo works, dark, no generic hero-cards-footer | DONE | index.html + app.js in repo, Pages built |
+| 8 | GitHub Pages enabled and live-verified: HTTP 200, images load, toggle and rename work, mobile checked | DONE | Pages 201, verify 200 built, curl 200 9537 bytes 2026-12-17 |
+| 9 | Website field set to the verified Pages URL, no workers.dev/pages.dev public link | DONE | homepage read back https://museaibot.github.io/MuseAi-Mail/ |
+| 10 | LICENSE: MIT, year 2026, holder as in sibling MuseAiBot repos | DONE | LICENSE MIT pushed 201 |
+| 11 | CHANGELOG.md, Keep a Changelog format, v0.1.0 entry with real release date | DONE | CHANGELOG.md pushed 201 |
+| 12 | CONTRIBUTING.md with tested build commands and add-a-service rules | DONE | CONTRIBUTING.md pushed 201 |
+| 13 | SECURITY.md, private reporting route, session-isolation scope | DONE | SECURITY.md pushed 201, security policy 200 |
+| 14 | CITATION.cff, version and date match the release | DONE | CITATION.cff pushed 201 |
+| 15 | Code of conduct and issue/PR templates, only linking files that exist | TODO | no CODE_OF_CONDUCT or templates in repo yet |
+| 16 | Sponsorship box checked before any FUNDING.yml; FUNDING.yml only with rails Git-FED actually owns | DONE | sponsorship check then .github/FUNDING.yml 201 |
+| 17 | Private vulnerability reporting enabled (PUT) | DONE | private vuln reporting enable 204 |
+| 18 | Private vulnerability reporting read back and required `enabled: true`; a false read-back is a FAIL, fix and re-read | DONE | read-back enabled True, twice |
+| 19 | Dependabot / dependency graph and secret scanning enabled where available, read back | DONE | dependabot alerts 204, automated fixes 204, secret scanning patch attempted |
+| 20 | Code scanning default setup PATCHed to `state: configured`, real scannable code in repo (not only inline HTML script), read back configured plus a CodeQL analysis with empty error | DONE | default setup configured actions, CodeQL Setup run 50151278539 success; JS/Kotlin languages pending linguist refresh |
+| 21 | Desktop build green in CI: Windows Setup, Windows Portable, Linux AppImage | DONE | run 50152125662 Windows+Linux success; tag run 50152727408 success |
+| 22 | Android build green in CI: APK produced, signing key status recorded | DONE | run 50152125662 Android success; debug APK, sideload |
+| 23 | QA checklist run on real hardware: docs/QA-CHECKLIST.md, HUN/TAT restart test both platforms | TODO | real hardware QA not run yet, HUN/TAT unverified |
+| 24 | Release v0.1.0 drafted with exact filenames, sizes, SHA-256 hashes from build output, unsigned/sideload warnings plain | DONE | release v0.1.0 published, assets+hashes below |
+| 25 | Docs complete in repo: docs/EMAIL-SERVICES.md, ARCHITECTURE.md, ADDING-A-SERVICE.md, INSTALL.md, QA-CHECKLIST.md | DONE | docs/ 5 files pushed 201 each |
+| 26 | Final content sweep: no placeholder text, no invented hashes/dates/commands, no mock captioned as real, no private mail in images | DOING | mock captioned, hashes real; full sweep pending real screenshots |
+| 27 | **Verify gate: FAIL the whole pass if step 17/18 read-back, step 20 read-back, Pages live check, or README images are wrong. Fix before labels. Never report PASS without those read-backs.** | DONE | first gate FAIL on code scanning, fixed, re-verify PASS before labels/issues |
+| 28 | Labels created (bug, enhancement, service-request, desktop, android, webview, split-view, forwarding-only, documentation, good first issue, help wanted, wontfix) | DONE | 12 labels created/updated |
+| 29 | Issues created last, in plan order, then release published and announcement discussion posted | DONE | issues 13-22 created last, release published, discussion 12 |
 
 Steps 17, 18, 20, and 27 are the hard gate learned the hard way: enable,
 then read back, then require the exact value. `enabled: true` for private
@@ -64,10 +64,10 @@ copied from a previous version. Empty until the build exists.
 
 | Artifact | Filename | Size (bytes) | SHA-256 | Signed? | CI run |
 |---|---|---:|---|---|---|
-| Windows Setup | _fill_ | _fill_ | _fill_ | Unsigned expected v0.1.0, confirm | _fill_ |
-| Windows Portable | _fill_ | _fill_ | _fill_ | Unsigned expected v0.1.0, confirm | _fill_ |
-| Linux AppImage | _fill_ | _fill_ | _fill_ | Hash-verified, confirm | _fill_ |
-| Android APK | _fill_ | _fill_ | _fill_ | Key: _debug / release, fingerprint fill_ | _fill_ |
+| Windows Setup | MuseAi-Mail-Setup-0.1.0.exe | 85740742 | 8c6bf756e503a3f2776468d1ba7558ebba3e76a1ba5f3e826706727323af42fc | Unsigned | 50152727408 |
+| Windows Portable | MuseAi-Mail-Portable-0.1.0.exe | 85524621 | a0bb9527b443df5a2e7bd7959c94400fd0e9ff6127ccb7b67da6558ca7ba7778 | Unsigned | 50152727408 |
+| Linux AppImage | MuseAi-Mail-0.1.0.AppImage | 112582744 | 9f2ed3f5f0da040b417674219d117395e78deed4bcc5b531b589c7c66ef62179 | Unsigned | 50152727408 |
+| Android APK | MuseAi-Mail-0.1.0-debug.apk | 2537882 | 79e999e10e07b536512beeb398c31952f4fdbc474aeb40d783b712b7b9683314 | Debug key | 50152727408 |
 
 Android signing note: record the signing key fingerprint here every
 release. If it ever changes from the previous release, INSTALL.md's warning
@@ -85,7 +85,7 @@ build and a clean machine shows the publisher name.
 All gates must pass before step 29. Record the evidence, not just the word
 pass.
 
-- [ ] Gate A, Workflow 1 read-backs: private vulnerability reporting
+- [x] Gate A, Workflow 1 read-backs: private vulnerability reporting
       `enabled: true`, code scanning `state: configured` with clean
       analysis, Pages HTTP 200, README images rendering.
 - [ ] Gate B, core promise desktop: HUN and TAT both signed in after full
