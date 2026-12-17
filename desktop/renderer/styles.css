@@ -65,3 +65,10 @@ body[data-theme="sunset"]{--g1:#1a0b12;--g2:#7f1d3a;--g3:#ea580c;--g4:#fbbf24;--
 #surfAddr{flex:1;background:#07101f;color:#e0f2fe;border:1px solid var(--accent);border-radius:8px;padding:8px 11px;font-weight:700}
 .tile.on{border-color:var(--accent);box-shadow:0 0 14px var(--accent)}
 .band{background:linear-gradient(100deg,var(--g1),var(--g2));border-color:var(--accent)}
+#bottedToggle{background:#1c1005;color:#fbbf24;border:2px solid #f59e0b;border-radius:8px;padding:7px 10px;font-weight:900;cursor:pointer}
+#bottedToggle.on{background:linear-gradient(90deg,#b45309,#f59e0b);color:#000;box-shadow:0 0 16px #f59e0b}
+.bottedBanner{margin:4px 2px 12px;padding:12px;border:2px dashed #f59e0b;border-radius:12px;background:linear-gradient(120deg,#1c1005,#3a2403);color:#fbbf24;font-weight:900;font-size:18px;text-align:center}
+.bottedBanner span{color:#fff;font-size:12px;letter-spacing:1px}
+.bottedBanner small{color:#fde68a;font-weight:700}
+.humanBanner{margin:4px 2px 12px;padding:9px;border:1px solid var(--accent);border-radius:12px;background:linear-gradient(120deg,var(--g1),var(--g2));color:#fff;font-weight:900;text-align:center}
+.humanBanner span{color:#bfdbfe;font-size:11px;letter-spacing:1px}

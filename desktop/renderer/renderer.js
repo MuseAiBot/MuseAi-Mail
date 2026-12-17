@@ -12,12 +12,18 @@ async function act(promise, msg) { try { S = await promise; render(); if (msg) t
 function renderRail() {
   const q = $('#search').value.trim().toLowerCase();
   const groups = new Map();
-  for (const s of S.services) {
+  const botted = S.mailList === 'botted';
+  const visible = S.services.filter((s) => botted
+    ? ['ai-agents-botted', 'disposable', 'forwarding'].includes(s.group)
+    : s.group !== 'ai-agents-botted');
+  for (const s of visible) {
     if (q && ![s.name, s.id, s.group, ...(s.domains || [])].join(' ').toLowerCase().includes(q)) continue;
     if (!groups.has(s.group)) groups.set(s.group, []);
     groups.get(s.group).push(s);
   }
-  let html = '';
+  let html = botted
+    ? '<div class="bottedBanner">🤖 BOTTED MAIL<br><span>AI AGENTS ONLY — NOT HUMAN MAIL</span><br><small>Agent inboxes, disposable public mail, and aliases. The original human mail list is hidden until you swap back.</small></div>'
+    : '<div class="humanBanner">👤 HUMAN MAIL<br><span>Original list — real people inboxes</span></div>';
   for (const [group, services] of groups) {
     html += `<div class="group">${esc(group)}</div>`;
     for (const s of services) {
@@ -87,6 +93,8 @@ function renderStage() {
   document.body.dataset.theme = S.theme || 'blue';
   const dt = $('#darkToggle'); if (dt) { dt.textContent = S.darkMode ? '🌙 DARK ON' : '☀️ DARK OFF'; dt.classList.toggle('on', !!S.darkMode); }
   const ts = $('#themeSelect'); if (ts) ts.value = S.theme || 'blue';
+  const bt = $('#bottedToggle');
+  if (bt) { const on = S.mailList === 'botted'; bt.textContent = on ? '👤 HUMAN MAIL' : '🤖 BOTTED MAIL'; bt.classList.toggle('on', on); }
   if (S.mode === 'surf') {
     document.querySelectorAll('#modes button').forEach((b) => b.classList.toggle('on', b.dataset.mode === 'surf'));
     stage.innerHTML = surfHtml();
@@ -189,6 +197,7 @@ $('#modes').addEventListener('click', (e) => {
   const b = e.target.closest('[data-mode]'); if (b) act(window.mail.setUi({ mode: b.dataset.mode }));
 });
 $('#search').addEventListener('input', renderRail);
+$('#bottedToggle').addEventListener('click', () => act(window.mail.setUi({ mailList: S.mailList === 'botted' ? 'human' : 'botted' }), S.mailList === 'botted' ? 'Human mail list' : 'Botted mail: AI agents, not human mail'));
 $('#darkToggle').addEventListener('click', () => act(window.mail.setUi({ darkMode: !S.darkMode }), S.darkMode ? 'Dark mode off' : 'Dark mode on, every instance'));
 $('#themeSelect').addEventListener('change', (e) => act(window.mail.setUi({ theme: e.target.value })));
 $('#customForm').addEventListener('submit', async (e) => {

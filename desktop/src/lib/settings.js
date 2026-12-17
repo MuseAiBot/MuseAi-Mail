@@ -8,7 +8,7 @@ function defaultSettings(accounts) {
     version: 1, accounts: accounts || [], customServices: [], mode: 'single',
     paneAccountIds: (accounts || []).slice(0, 3).map((a) => a.id),
     activePane: 0, ratios: [0.5, 0.5], expandedServiceIds: ['gmail', 'outlook'],
-    minimizeToTray: true, darkMode: true, theme: 'blue', surfUrl: 'https://www.fedpromptly.com/', darkMode: true, theme: 'blue', surfUrl: 'https://www.fedpromptly.com/',
+    minimizeToTray: true, darkMode: true, theme: 'blue', mailList: 'human', surfUrl: 'https://www.fedpromptly.com/', darkMode: true, theme: 'blue', surfUrl: 'https://www.fedpromptly.com/',
   };
 }
 function normalizeSettings(raw, fallbackAccounts) {
@@ -32,6 +32,7 @@ function normalizeSettings(raw, fallbackAccounts) {
     minimizeToTray: raw.minimizeToTray !== false,
     darkMode: raw.darkMode !== false,
     theme: THEMES.includes(raw.theme) ? raw.theme : 'blue',
+    mailList: raw.mailList === 'botted' ? 'botted' : 'human',
     surfUrl: typeof raw.surfUrl === 'string' && /^https:\/\//.test(raw.surfUrl) ? raw.surfUrl : d.surfUrl,
     darkMode: raw.darkMode !== false,
     theme: THEMES.includes(raw.theme) ? raw.theme : 'blue',

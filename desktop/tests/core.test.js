@@ -13,14 +13,14 @@ const data = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'catal
 const services = catalog.validateCatalog(data);
 const gmail = catalog.byId(services).get('gmail');
 
-test('catalog: 65 services, unique, https, forwarding flagged', () => {
-  assert.equal(services.length, 65);
+test('catalog: 69 services, unique, https, forwarding flagged', () => {
+  assert.equal(services.length, 69);
   assert.ok(services.filter((s) => s.forwardingOnly).length >= 6);
   assert.throws(() => catalog.validateCatalog({ services: [{ id: 'x', name: 'X', webmailUrl: 'http://x.test' }] }));
 });
 test('catalog search + groups', () => {
   assert.ok(catalog.searchServices(services, 'proton').some((s) => s.id === 'proton'));
-  assert.equal(catalog.searchServices(services, '').length, 65);
+  assert.equal(catalog.searchServices(services, '').length, 69);
   assert.ok(catalog.groupServices(services).get('forwarding').length >= 6);
 });
 test('nextLabel GM1 -> GM2, skips renamed HUN/TAT', () => {

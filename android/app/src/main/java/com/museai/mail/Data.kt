@@ -49,7 +49,8 @@ data class AppState(
     val paneUuids: MutableList<String> = mutableListOf(),
     var darkMode: Boolean = true,
     var theme: String = "blue",
-    var surfUrl: String = "https://www.fedpromptly.com/"
+    var surfUrl: String = "https://www.fedpromptly.com/",
+    var mailList: String = "human"
 ) {
     fun account(uuid: String?): Account? = accounts.firstOrNull { it.uuid == uuid }
     fun selected(): Account? = account(selectedUuid) ?: accounts.firstOrNull()
@@ -86,9 +87,21 @@ object Catalog {
         Service("icloud-hide", "iCloud Hide My Email", "https://www.icloud.com/settings/", "#3693F3", "HME", true)
     )
 
+    // BOTTED MAIL: AI agent inboxes/APIs + disposable public mail.
+    // Never mixed into the original human mail list.
+    val botted: List<Service> = listOf(
+        Service("agentmail", "AgentMail (AI agents)", "https://agentmail.to/", "#2563EB", "AM"),
+        Service("atomicmail", "Atomic Mail Agentic (AI agents)", "https://atomicmail.ai/", "#16A34A", "AT"),
+        Service("resend", "Resend (agent sending API)", "https://resend.com/", "#111827", "RS"),
+        Service("mailgun", "Mailgun (agent sending API)", "https://www.mailgun.com/", "#C3002F", "MG"),
+        Service("mailinator", "Mailinator (public disposable)", "https://www.mailinator.com/", "#F26522", "MN"),
+        Service("temp-mail", "Temp-Mail (public disposable)", "https://temp-mail.org/", "#0EA5E9", "TM"),
+        Service("guerrilla", "Guerrilla Mail (public disposable)", "https://www.guerrillamail.com/", "#65A30D", "GM"),
+        Service("yopmail", "YOPmail (public disposable)", "https://yopmail.com/", "#7C3AED", "YP")
+    )
     val surf = Service("surf-fed", "Surf Fed", "https://www.fedpromptly.com/", "#2563EB", "SF")
     fun byId(id: String): Service? =
-        if (id == "surf-fed") surf else services.firstOrNull { it.id == id } ?: forwarding.firstOrNull { it.id == id }
+        if (id == "surf-fed") surf else services.firstOrNull { it.id == id } ?: botted.firstOrNull { it.id == id } ?: forwarding.firstOrNull { it.id == id }
 }
 
 /** SharedPreferences JSON persistence: accounts, labels, mode, panes. */
@@ -122,6 +135,7 @@ object Store {
             state.darkMode = root.optBoolean("darkMode", true)
             state.theme = root.optString("theme", "blue").takeIf { it in THEMES } ?: "blue"
             state.surfUrl = root.optString("surfUrl", "https://www.fedpromptly.com/")
+            state.mailList = if (root.optString("mailList") == "botted") "botted" else "human"
             val panes = root.optJSONArray("paneUuids") ?: JSONArray()
             for (i in 0 until panes.length()) state.paneUuids += panes.optString(i)
             state
@@ -152,6 +166,7 @@ object Store {
             .put("darkMode", state.darkMode)
             .put("theme", state.theme)
             .put("surfUrl", state.surfUrl)
+            .put("mailList", state.mailList)
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().putString(KEY, root.toString()).apply()
     }

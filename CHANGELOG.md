@@ -10,6 +10,7 @@ Format: Keep a Changelog. Versioning: Semantic Versioning.
 - Dark mode for every mail instance, on by default, blue-tinted, toggle in the top bar. White webmail screens no longer burn your eyes.
 - Generated gradient logo icons for all 65 mail services plus Surf Fed, blue-based, envelope plus initials.
 - Gradient dynamic themes: blue default, violet, teal, sunset. Animated gradient top bar and rail on desktop, gradient bars on Android.
+- BOTTED MAIL button swaps the human mail list for the AI agents mail list (AgentMail, Atomic Mail Agentic, Resend, Mailgun, disposable public mail), labelled BOTTED MAIL, AI AGENTS ONLY, NOT HUMAN MAIL. Swap back for the original human list.
 - Surf Fed tab: browse the web inside the app, address/search bar, back/forward/reload/home to FedPromptly, own isolated session.
 
 ## [0.1.0] - 2026-12-17

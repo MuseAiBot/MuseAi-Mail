@@ -42,7 +42,7 @@ function publicState() {
     mode: settings.mode, paneAccountIds: settings.paneAccountIds, activePane: settings.activePane,
     ratios: settings.ratios, expandedServiceIds: settings.expandedServiceIds,
     unread: { ...unreadByAccount }, liveAccountIds: [...views.keys()],
-    darkMode: settings.darkMode, theme: settings.theme, surfUrl: settings.surfUrl, surfId: SURF_ID,
+    darkMode: settings.darkMode, theme: settings.theme, mailList: settings.mailList, surfUrl: settings.surfUrl, surfId: SURF_ID,
   };
 }
 function persistAndPush() {
@@ -235,6 +235,10 @@ function registerIpc() {
     if (patch.darkMode !== undefined) {
       settings.darkMode = patch.darkMode === true;
       for (const [id, entry] of views) applyDark(id, entry.view.webContents);
+    }
+    if (patch.mailList !== undefined) {
+      if (!['human', 'botted'].includes(patch.mailList)) throw new Error('bad mailList');
+      settings.mailList = patch.mailList;
     }
     if (patch.theme !== undefined) {
       if (!settingsLib.THEMES.includes(patch.theme)) throw new Error('bad theme');

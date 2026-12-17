@@ -1114,6 +1114,66 @@
       "domains": [],
       "status": "active",
       "custom": false
+    },
+    {
+      "id": "agentmail",
+      "name": "AgentMail (AI agents)",
+      "group": "ai-agents-botted",
+      "webmailUrl": "https://agentmail.to/",
+      "loginUrl": "https://agentmail.to/",
+      "color": "#2563eb",
+      "initials": "AM",
+      "forwardingOnly": false,
+      "notes": "BOTTED MAIL: inbox API built for AI agents, not human mail",
+      "domains": [
+        "agentmail.to"
+      ],
+      "status": "active",
+      "custom": false
+    },
+    {
+      "id": "atomicmail",
+      "name": "Atomic Mail Agentic (AI agents)",
+      "group": "ai-agents-botted",
+      "webmailUrl": "https://atomicmail.ai/",
+      "loginUrl": "https://dashboard.atomicmail.ai/",
+      "color": "#16a34a",
+      "initials": "AT",
+      "forwardingOnly": false,
+      "notes": "BOTTED MAIL: agent self-signup inboxes @atomicmail.ai, not human mail",
+      "domains": [
+        "atomicmail.ai"
+      ],
+      "status": "active",
+      "custom": false
+    },
+    {
+      "id": "resend",
+      "name": "Resend (agent sending API)",
+      "group": "ai-agents-botted",
+      "webmailUrl": "https://resend.com/",
+      "loginUrl": "https://resend.com/login",
+      "color": "#111827",
+      "initials": "RS",
+      "forwardingOnly": false,
+      "notes": "BOTTED MAIL: transactional sending API for apps/agents, no human inbox",
+      "domains": [],
+      "status": "active",
+      "custom": false
+    },
+    {
+      "id": "mailgun",
+      "name": "Mailgun (agent sending API)",
+      "group": "ai-agents-botted",
+      "webmailUrl": "https://www.mailgun.com/",
+      "loginUrl": "https://login.mailgun.com/",
+      "color": "#c3002f",
+      "initials": "MG",
+      "forwardingOnly": false,
+      "notes": "BOTTED MAIL: sending/receiving API for apps/agents, no human inbox",
+      "domains": [],
+      "status": "active",
+      "custom": false
     }
   ],
   "customServiceTemplate": {

@@ -264,6 +264,12 @@ class MainActivity : ComponentActivity() {
         }
         dark.layoutParams = LinearLayout.LayoutParams(0, dp(40), 1f).apply { marginEnd = dp(6) }
         modeBar.addView(dark)
+        val bottedBtn = smallButton(if (state.mailList == "botted") "👤 HUMAN MAIL" else "🤖 BOTTED MAIL") {
+            state.mailList = if (state.mailList == "botted") "human" else "botted"
+            renderAll()
+        }
+        bottedBtn.layoutParams = LinearLayout.LayoutParams(0, dp(40), 1f).apply { marginEnd = dp(6) }
+        modeBar.addView(bottedBtn)
         val theme = smallButton("🎨 ${state.theme.uppercase()}") {
             val i = THEMES.indexOf(state.theme)
             state.theme = THEMES[(i + 1) % THEMES.size]
@@ -278,6 +284,31 @@ class MainActivity : ComponentActivity() {
 
     private fun renderRail() {
         railContainer.removeAllViews()
+        if (state.mailList == "botted") {
+            railContainer.addView(text(
+                "🤖 BOTTED MAIL\nAI AGENTS ONLY — NOT HUMAN MAIL\nAgent inboxes + disposable public mail. Swap back for the original human list.",
+                13f, Color.parseColor("#FBBF24"), bold = true
+            ).apply { setPadding(dp(8), dp(8), dp(8), dp(10)) })
+            Catalog.botted.forEach { service ->
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(dp(6), dp(6), dp(6), dp(6))
+                    isClickable = true
+                    setOnClickListener { addSubAccount(service) }
+                }
+                row.addView(iconView(service.id, 36))
+                row.addView(text("  ${service.name}\n  tap + add bot account", 12f, COLOR_TEXT, bold = true))
+                railContainer.addView(row)
+            }
+            val botAccounts = state.accounts.filter { a -> Catalog.botted.any { it.id == a.serviceId } }
+            botAccounts.forEach { account -> railContainer.addView(accountTile(account)) }
+            return
+        }
+        railContainer.addView(text(
+            "👤 HUMAN MAIL — original list",
+            12f, COLOR_TEXT, bold = true
+        ).apply { setPadding(dp(8), dp(6), dp(8), dp(6)) })
         val landscape = isLandscape()
         val groups = state.accounts.groupBy { it.serviceId }
         // Catalog order first, custom services after.
