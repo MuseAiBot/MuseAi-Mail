@@ -1,0 +1,232 @@
+name: Build MuseAi-Mail
+
+# Desktop (Windows + Linux) and Android builds.
+# - push to main / manual run: test + build, artifacts only, no release.
+# - tag v*: same builds, then a GitHub Release with the installers attached.
+# The create script deliberately does NOT create an empty release or a tag;
+# the tag is pushed only after Actions is green on main.
+
+"on":
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # Tag v0.1.0 -> 0.1.0. Branch/manual runs default to the first version.
+  VERSION: ${{ startsWith(github.ref, 'refs/tags/v') && '' || '0.1.0' }}
+
+jobs:
+  desktop-windows:
+    name: Desktop (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Resolve version
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+          fi
+          echo "Building version ${VERSION:-$GITHUB_REF_NAME}"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install desktop dependencies
+        working-directory: desktop
+        run: npm install
+      - name: Test desktop
+        working-directory: desktop
+        run: npm test
+      - name: Build Windows installer
+        working-directory: desktop
+        run: npx electron-builder --win --publish never
+      - name: Collect installer and checksum
+        shell: bash
+        run: |
+          mkdir -p artifacts
+          shopt -s nullglob
+          exes=(desktop/dist/*.exe)
+          if [ ${#exes[@]} -eq 0 ]; then
+            echo "No .exe produced in desktop/dist" >&2
+            ls -la desktop/dist || true
+            exit 1
+          fi
+          cp "${exes[@]}" artifacts/
+          cd artifacts
+          sha256sum * > SHA256SUMS-windows.txt
+          cat SHA256SUMS-windows.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MuseAi-Mail-windows-${{ env.VERSION }}
+          path: artifacts/
+          if-no-files-found: error
+
+  desktop-linux:
+    name: Desktop (Linux AppImage)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Resolve version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install desktop dependencies
+        working-directory: desktop
+        run: npm install
+      - name: Test desktop
+        working-directory: desktop
+        run: npm test
+      - name: Build Linux AppImage
+        working-directory: desktop
+        run: npx electron-builder --linux AppImage --publish never
+      - name: Collect AppImage and checksum
+        run: |
+          mkdir -p artifacts
+          shopt -s nullglob
+          apps=(desktop/dist/*.AppImage)
+          if [ ${#apps[@]} -eq 0 ]; then
+            echo "No .AppImage produced in desktop/dist" >&2
+            ls -la desktop/dist || true
+            exit 1
+          fi
+          cp "${apps[@]}" artifacts/
+          chmod +x artifacts/*.AppImage
+          cd artifacts
+          sha256sum * > SHA256SUMS-linux.txt
+          cat SHA256SUMS-linux.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MuseAi-Mail-linux-${{ env.VERSION }}
+          path: artifacts/
+          if-no-files-found: error
+
+  android:
+    name: Android (debug APK, sideload)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Resolve version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+          fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Pick Gradle command (wrapper if present)
+        run: |
+          if [ -x android/gradlew ]; then
+            echo "GRADLE=android/gradlew -p android" >> "$GITHUB_ENV"
+          else
+            echo "GRADLE=gradle -p android" >> "$GITHUB_ENV"
+          fi
+      - name: Unit tests and lint (only if the tasks exist)
+        run: |
+          TASKS="$($GRADLE tasks --all 2>/dev/null || true)"
+          for task in testDebugUnitTest lintDebug; do
+            if echo "$TASKS" | grep -q "^$task"; then
+              echo "Running $task"
+              $GRADLE "$task"
+            else
+              echo "Task $task not present, skipping"
+            fi
+          done
+      # Unsigned release APKs are not installable, so the shipped Android
+      # build is the debug APK: installable by sideload, clearly named.
+      - name: Build installable debug APK
+        run: $GRADLE assembleDebug
+      - name: Collect APK and checksum
+        run: |
+          mkdir -p artifacts
+          APK="$(find android -path '*outputs/apk/debug/*.apk' | head -n 1)"
+          if [ -z "$APK" ]; then
+            echo "No debug APK produced" >&2
+            find android -name '*.apk' || true
+            exit 1
+          fi
+          cp "$APK" "artifacts/MuseAi-Mail-${VERSION}-debug.apk"
+          cd artifacts
+          sha256sum * > SHA256SUMS-android.txt
+          cat SHA256SUMS-android.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MuseAi-Mail-android-${{ env.VERSION }}
+          path: artifacts/
+          if-no-files-found: error
+
+  release:
+    name: GitHub Release (tag only)
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [desktop-windows, desktop-linux, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Resolve version
+        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Combined checksums
+        working-directory: release-assets
+        run: |
+          rm -f SHA256SUMS-*.txt
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          ls -la
+      - name: Create or update release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          NOTES="$(cat <<EOF
+          # MuseAi-Mail v${VERSION}
+
+          Clean webview mail app for desktop and Android. Every mail service
+          in its own isolated webview, sub-accounts GM1/GM2 renamed HUN/TAT,
+          Single / Split 2 / Split 3 / Stack views. No ads, no bloat, no
+          subscription begging.
+
+          ## Downloads
+          - Windows: the .exe installer below
+          - Linux: the .AppImage below (chmod +x, then run)
+          - Android: MuseAi-Mail-${VERSION}-debug.apk (sideload)
+
+          Verify downloads against SHA256SUMS.txt.
+
+          ## Honest warnings
+          - Builds are unsigned. Windows SmartScreen may warn; choose
+            "More info" then "Run anyway" only if you trust this repo.
+          - The Android APK is a debug build because an unsigned release
+            APK cannot be installed. Android will ask you to allow installs
+            from your browser/files app. It is not on Google Play.
+          - 2-3 live webviews max in split view. More gets heavy and slow.
+          - Forwarding-only services (Cloudflare Email Routing, SimpleLogin,
+            Duck aliases) have no mailbox. They are labelled forwarding only,
+            never fake inbox tiles.
+          EOF
+          )"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" release-assets/* --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" release-assets/* \
+              --title "MuseAi-Mail v${VERSION}" \
+              --notes "$NOTES"
+          fi
+          gh release view "$GITHUB_REF_NAME" --json url,assets \
+            --jq '.url, (.assets[] | .name)'
