@@ -1,0 +1,69 @@
+{
+  "author": "Git-FED",
+  "build": {
+    "appId": "com.fedos.museai-mail.desktop",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "src/**/*",
+      "assets/icon.png",
+      "package.json"
+    ],
+    "linux": {
+      "category": "Network",
+      "icon": "assets/icon.png",
+      "target": "AppImage"
+    },
+    "nsis": {
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "MuseAi-Mail-Setup-${version}.exe",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": false,
+      "perMachine": false
+    },
+    "portable": {
+      "artifactName": "MuseAi-Mail-Portable-${version}.exe"
+    },
+    "productName": "MuseAi-Mail",
+    "win": {
+      "icon": "assets/icon.png",
+      "target": [
+        {
+          "arch": [
+            "x64"
+          ],
+          "target": "nsis"
+        },
+        {
+          "arch": [
+            "x64"
+          ],
+          "target": "portable"
+        }
+      ]
+    }
+  },
+  "description": "All your mail services in one clean webview frame. No ads, no bloat, no subscription begging.",
+  "devDependencies": {
+    "electron": "^35.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "license": "MIT",
+  "main": "main.js",
+  "name": "museai-mail",
+  "private": true,
+  "productName": "MuseAi-Mail",
+  "scripts": {
+    "dist": "electron-builder",
+    "dist:linux": "electron-builder --linux",
+    "dist:win": "electron-builder --win",
+    "start": "electron .",
+    "test": "node --test tests/core.test.js"
+  },
+  "version": "0.1.0"
+}
