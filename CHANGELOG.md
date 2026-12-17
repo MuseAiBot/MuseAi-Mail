@@ -5,6 +5,13 @@ Format: Keep a Changelog. Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-17
+
+- Dark mode for every mail instance, on by default, blue-tinted, toggle in the top bar. White webmail screens no longer burn your eyes.
+- Generated gradient logo icons for all 65 mail services plus Surf Fed, blue-based, envelope plus initials.
+- Gradient dynamic themes: blue default, violet, teal, sunset. Animated gradient top bar and rail on desktop, gradient bars on Android.
+- Surf Fed tab: browse the web inside the app, address/search bar, back/forward/reload/home to FedPromptly, own isolated session.
+
 ## [0.1.0] - 2026-12-17
 
 ### Added

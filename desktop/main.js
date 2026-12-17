@@ -14,17 +14,35 @@ const catalogServices = catalogLib.validateCatalog(JSON.parse(fs.readFileSync(pa
 let win = null; let tray = null; let settings = null;
 const views = new Map(); // accountId -> {view, lastUsed}
 const unreadByAccount = {};
+const SURF_ID = '__surf_fed__';
+const surfAccount = { id: SURF_ID, serviceId: 'surf-fed', label: 'Surf Fed' };
+const surfService = { id: 'surf-fed', name: 'Surf Fed', webmailUrl: 'https://www.fedpromptly.com/', color: '#2563eb', initials: 'SF', domains: [] };
+// Dark mode for every instance: invert the white webmail, flip media back.
+// Blue-tinted so it matches the app instead of a flat grey invert.
+const DARK_CSS = `
+html { background: #07101f !important; filter: invert(0.92) hue-rotate(185deg) saturate(0.82) brightness(0.94) !important; }
+img, video, canvas, picture, svg image { filter: invert(1) hue-rotate(180deg) !important; }
+`;
+const darkCssKeys = new Map();
+async function applyDark(accountId, wc) {
+  try {
+    const old = darkCssKeys.get(accountId);
+    if (old) { await wc.removeInsertedCSS(old); darkCssKeys.delete(accountId); }
+    if (settings.darkMode) darkCssKeys.set(accountId, await wc.insertCSS(DARK_CSS));
+  } catch { /* page navigating; dom-ready reapplies */ }
+}
 const sessionsReady = new Set();
 
 function settingsFile() { return path.join(app.getPath('userData'), 'settings.json'); }
 function allServices() { return [...catalogServices, ...settings.customServices]; }
-function serviceOf(account) { return catalogLib.byId(allServices()).get(account.serviceId); }
+function serviceOf(account) { if (account.id === SURF_ID) return surfService; return catalogLib.byId(allServices()).get(account.serviceId); }
 function publicState() {
   return {
     version: app.getVersion(), services: allServices(), accounts: settings.accounts,
     mode: settings.mode, paneAccountIds: settings.paneAccountIds, activePane: settings.activePane,
     ratios: settings.ratios, expandedServiceIds: settings.expandedServiceIds,
     unread: { ...unreadByAccount }, liveAccountIds: [...views.keys()],
+    darkMode: settings.darkMode, theme: settings.theme, surfUrl: settings.surfUrl, surfId: SURF_ID,
   };
 }
 function persistAndPush() {
@@ -57,13 +75,18 @@ function prepareSession(account) {
 
 function guardNavigation(wc, account) {
   const svc = () => serviceOf(account);
+  const allowed = (url) => account.id === SURF_ID ? /^https?:\/\//.test(url) : policy.isAllowedNavigation(url, svc());
   wc.on('will-navigate', (e, url) => {
-    if (!policy.isAllowedNavigation(url, svc())) { e.preventDefault(); if (/^https?:/.test(url)) shell.openExternal(url); }
+    if (!allowed(url)) { e.preventDefault(); if (/^https?:/.test(url)) shell.openExternal(url); }
   });
   wc.setWindowOpenHandler(({ url }) => {
-    if (policy.isAllowedNavigation(url, svc())) wc.loadURL(url); // auth popups stay in-view
+    if (allowed(url)) wc.loadURL(url); // auth popups + Surf Fed links stay in-view
     else if (/^https?:/.test(url)) shell.openExternal(url);
     return { action: 'deny' };
+  });
+  wc.on('dom-ready', () => applyDark(account.id, wc));
+  wc.on('did-navigate', (_e, url) => {
+    if (account.id === SURF_ID && /^https?:/.test(url)) { settings.surfUrl = url; persistAndPush(); }
   });
   wc.on('page-title-updated', (_e, title) => {
     const n = unreadLib.parseUnread(title);
@@ -83,7 +106,8 @@ function ensureView(account) {
   });
   guardNavigation(view.webContents, account);
   const svc = serviceOf(account);
-  view.webContents.loadURL(svc ? svc.webmailUrl : 'about:blank');
+  view.webContents.setBackgroundColor('#07101f');
+  view.webContents.loadURL(account.id === SURF_ID ? settings.surfUrl : (svc ? svc.webmailUrl : 'about:blank'));
   views.set(account.id, { view, lastUsed: Date.now() });
   return view;
 }
@@ -105,7 +129,7 @@ function applyLayout(rects) {
     try { win.contentView.removeChildView(views.get(id).view); } catch { /* noop */ }
   }
   for (const rect of wanted) {
-    const account = settings.accounts.find((a) => a.id === rect.accountId);
+    const account = rect.accountId === SURF_ID ? surfAccount : settings.accounts.find((a) => a.id === rect.accountId);
     if (!account) continue;
     const view = ensureView(account);
     if (!win.contentView.children.includes(view)) win.contentView.addChildView(view);
@@ -208,6 +232,21 @@ function registerIpc() {
       if (!Array.isArray(patch.expandedServiceIds)) throw new Error('bad expanded');
       settings.expandedServiceIds = patch.expandedServiceIds.filter((x) => typeof x === 'string').slice(0, 200);
     }
+    if (patch.darkMode !== undefined) {
+      settings.darkMode = patch.darkMode === true;
+      for (const [id, entry] of views) applyDark(id, entry.view.webContents);
+    }
+    if (patch.theme !== undefined) {
+      if (!settingsLib.THEMES.includes(patch.theme)) throw new Error('bad theme');
+      settings.theme = patch.theme;
+    }
+    if (patch.surfUrl !== undefined) {
+      const raw = str(patch.surfUrl, 2000).trim();
+      const url = /^https?:\/\//i.test(raw) ? raw : (/^[\w-]+(\.[\w-]+)+/.test(raw) ? 'https://' + raw : 'https://duckduckgo.com/?q=' + encodeURIComponent(raw));
+      settings.surfUrl = url;
+      const entry = views.get(SURF_ID);
+      if (entry) entry.view.webContents.loadURL(url);
+    }
     persistAndPush(); return publicState();
   });
   ipcMain.handle('view:layout', (e, rects) => {
@@ -222,7 +261,7 @@ function registerIpc() {
   ipcMain.handle('view:action', (e, accountId, action) => {
     guardSender(e); str(accountId, 80); str(action, 20);
     const entry = views.get(accountId);
-    const account = settings.accounts.find((a) => a.id === accountId);
+    const account = accountId === SURF_ID ? surfAccount : settings.accounts.find((a) => a.id === accountId);
     if (!account) throw new Error('account not found');
     if (action === 'external') { const s = serviceOf(account); if (s) shell.openExternal(s.webmailUrl); return true; }
     if (!entry) return false;
@@ -230,7 +269,7 @@ function registerIpc() {
     if (action === 'reload') wc.reload();
     else if (action === 'back' && wc.canGoBack()) wc.goBack();
     else if (action === 'forward' && wc.canGoForward()) wc.goForward();
-    else if (action === 'home') { const s = serviceOf(account); if (s) wc.loadURL(s.webmailUrl); }
+    else if (action === 'home') { const s = serviceOf(account); if (s) wc.loadURL(accountId === SURF_ID ? 'https://www.fedpromptly.com/' : s.webmailUrl); }
     else return false;
     return true;
   });

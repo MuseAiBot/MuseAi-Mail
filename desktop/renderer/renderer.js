@@ -5,6 +5,7 @@ const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 let toastTimer = null;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2400); }
 const svcOf = (a) => S.services.find((s) => s.id === a.serviceId);
+const iconHtml = (s) => s ? `<img class="badgeImg" src="../assets/icons/${esc(s.id)}.png" alt="" onerror="this.outerHTML='<span class=\'badge\' style=\'background:${esc(s.color || '#334155')}\'>${esc(s.initials || '')}</span>'">` : '';
 const accOf = (id) => S.accounts.find((a) => a.id === id);
 async function act(promise, msg) { try { S = await promise; render(); if (msg) toast(msg); } catch (e) { toast(String(e.message || e)); } }
 
@@ -24,7 +25,7 @@ function renderRail() {
       const expanded = S.expandedServiceIds.includes(s.id) || accs.length > 0 || !!q;
       html += `<div class="svc ${s.forwardingOnly ? 'forwarding' : ''}">
         <button class="svcHead" data-expand="${esc(s.id)}">
-          <span class="badge" style="background:${esc(s.color || '#334155')}">${esc(s.initials || s.name.slice(0, 2))}</span>
+          ${iconHtml(s)}
           <span><span class="svcName">${esc(s.name)}</span>${s.forwardingOnly ? '<div class="fwdTag">FORWARDING ONLY — NO MAILBOX</div>' : ''}</span>
         </button>`;
       if (expanded) {
@@ -50,7 +51,7 @@ function paneHtml(accountId, idx, flexGrow) {
   const options = S.accounts.map((x) => `<option value="${esc(x.id)}" ${x.id === a.id ? 'selected' : ''}>${esc(svcOf(x)?.name || '')} · ${esc(x.label)}</option>`).join('');
   return `<section class="pane" style="flex:${flexGrow} 1 0" data-pane="${idx}">
     <div class="paneHead ${S.activePane === idx ? 'active' : ''}" data-activate="${idx}">
-      <span class="badge" style="background:${esc(s?.color || '#334155')}">${esc(s?.initials || '')}</span>
+      ${iconHtml(s)}
       <span class="paneLbl">${esc(a.label)}</span><span class="paneSvc">${esc(s?.name || '')}${s?.forwardingOnly ? ' · FORWARDING ONLY — NO MAILBOX, management page' : ''}</span>
       <select data-picker="${idx}" aria-label="Account for pane ${idx + 1}">${options}</select>
       <span class="addr">${esc(s?.webmailUrl || '')}</span>
@@ -66,8 +67,34 @@ function paneHtml(accountId, idx, flexGrow) {
   </section>`;
 }
 
+function surfHtml() {
+  return `<section class="pane" style="flex:1 1 0">
+    <div class="paneHead active">
+      <img class="badgeImg" src="../assets/icons/surf-fed.png" alt="">
+      <span class="paneLbl">Surf Fed</span><span class="paneSvc">browse the web</span>
+      <form id="surfForm"><input id="surfAddr" value="${esc(S.surfUrl || 'https://www.fedpromptly.com/')}" aria-label="Address or search" spellcheck="false"><button class="paneBtn" type="submit">GO</button></form>
+      <button class="paneBtn" data-view="back" data-acc="${esc(S.surfId)}">←</button>
+      <button class="paneBtn" data-view="forward" data-acc="${esc(S.surfId)}">→</button>
+      <button class="paneBtn" data-view="reload" data-acc="${esc(S.surfId)}">↻</button>
+      <button class="paneBtn" data-view="home" data-acc="${esc(S.surfId)}">⌂ FedPromptly</button>
+      <button class="paneBtn" data-view="external" data-acc="${esc(S.surfId)}">↗</button>
+    </div>
+    <div class="paneView" data-view-for="${esc(S.surfId)}"></div>
+  </section>`;
+}
 function renderStage() {
   const stage = $('#stage');
+  document.body.dataset.theme = S.theme || 'blue';
+  const dt = $('#darkToggle'); if (dt) { dt.textContent = S.darkMode ? '🌙 DARK ON' : '☀️ DARK OFF'; dt.classList.toggle('on', !!S.darkMode); }
+  const ts = $('#themeSelect'); if (ts) ts.value = S.theme || 'blue';
+  if (S.mode === 'surf') {
+    document.querySelectorAll('#modes button').forEach((b) => b.classList.toggle('on', b.dataset.mode === 'surf'));
+    stage.innerHTML = surfHtml();
+    const form = $('#surfForm');
+    form.addEventListener('submit', (e) => { e.preventDefault(); act(window.mail.setUi({ surfUrl: $('#surfAddr').value })); });
+    requestAnimationFrame(reportLayout);
+    return;
+  }
   document.querySelectorAll('#modes button').forEach((b) => b.classList.toggle('on', b.dataset.mode === S.mode));
   if (S.mode === 'stack') {
     stage.innerHTML = `<div class="note">STACK = preview bands. Tap a band to load that account full-size. Real app keeps max 3 live webviews — more gets heavy and slow.</div>
@@ -162,6 +189,8 @@ $('#modes').addEventListener('click', (e) => {
   const b = e.target.closest('[data-mode]'); if (b) act(window.mail.setUi({ mode: b.dataset.mode }));
 });
 $('#search').addEventListener('input', renderRail);
+$('#darkToggle').addEventListener('click', () => act(window.mail.setUi({ darkMode: !S.darkMode }), S.darkMode ? 'Dark mode off' : 'Dark mode on, every instance'));
+$('#themeSelect').addEventListener('change', (e) => act(window.mail.setUi({ theme: e.target.value })));
 $('#customForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   await act(window.mail.addCustomService($('#customName').value, $('#customUrl').value), 'Custom service added');

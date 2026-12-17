@@ -1,13 +1,14 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const MODES = ['single', 'split2', 'split3', 'stack'];
+const MODES = ['single', 'split2', 'split3', 'stack', 'surf'];
+const THEMES = ['blue', 'violet', 'teal', 'sunset'];
 function defaultSettings(accounts) {
   return {
     version: 1, accounts: accounts || [], customServices: [], mode: 'single',
     paneAccountIds: (accounts || []).slice(0, 3).map((a) => a.id),
     activePane: 0, ratios: [0.5, 0.5], expandedServiceIds: ['gmail', 'outlook'],
-    minimizeToTray: true,
+    minimizeToTray: true, darkMode: true, theme: 'blue', surfUrl: 'https://www.fedpromptly.com/', darkMode: true, theme: 'blue', surfUrl: 'https://www.fedpromptly.com/',
   };
 }
 function normalizeSettings(raw, fallbackAccounts) {
@@ -29,6 +30,12 @@ function normalizeSettings(raw, fallbackAccounts) {
     ratios,
     expandedServiceIds: Array.isArray(raw.expandedServiceIds) ? raw.expandedServiceIds.filter((x) => typeof x === 'string') : d.expandedServiceIds,
     minimizeToTray: raw.minimizeToTray !== false,
+    darkMode: raw.darkMode !== false,
+    theme: THEMES.includes(raw.theme) ? raw.theme : 'blue',
+    surfUrl: typeof raw.surfUrl === 'string' && /^https:\/\//.test(raw.surfUrl) ? raw.surfUrl : d.surfUrl,
+    darkMode: raw.darkMode !== false,
+    theme: THEMES.includes(raw.theme) ? raw.theme : 'blue',
+    surfUrl: typeof raw.surfUrl === 'string' && /^https:\/\//.test(raw.surfUrl) ? raw.surfUrl : d.surfUrl,
   };
 }
 function loadSettings(file, fallbackAccounts) {
@@ -43,4 +50,4 @@ function saveSettings(file, settings) {
   try { fs.writeSync(fd, JSON.stringify(settings, null, 2)); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
   fs.renameSync(tmp, file);
 }
-module.exports = { MODES, defaultSettings, normalizeSettings, loadSettings, saveSettings };
+module.exports = { MODES, THEMES, THEMES, defaultSettings, normalizeSettings, loadSettings, saveSettings };

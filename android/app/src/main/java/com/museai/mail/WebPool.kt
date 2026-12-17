@@ -20,7 +20,9 @@ import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.webkit.ProfileStore
 import androidx.webkit.WebViewCompat
+import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
+import android.graphics.Color
 
 /**
  * Live WebView pool, max [MAX_LIVE] at once (LRU eviction).
@@ -32,6 +34,7 @@ import androidx.webkit.WebViewFeature
  */
 class WebPool(
     private val activity: Activity,
+    private val darkMode: () -> Boolean = { true },
     private val onTitle: (accountUuid: String, title: String?) -> Unit,
     private val onFileChooser: (ValueCallback<Array<Uri>>, WebChromeClient.FileChooserParams) -> Unit
 ) {
@@ -64,10 +67,25 @@ class WebPool(
         pool[account.uuid] = webView
         // Profile MUST be set before loadUrl, or the account would load
         // (and sign in) inside the default/shared profile.
-        webView.loadUrl(account.service().webmailUrl)
+        webView.setBackgroundColor(Color.parseColor("#07101F"))
+        webView.loadUrl(if (account.uuid == SURF_UUID) surfStartUrl else account.service().webmailUrl)
         return webView
     }
 
+    var surfStartUrl: String = "https://www.fedpromptly.com/"
+    fun applyDarkToAll() { pool.values.forEach { injectDark(it) } }
+    fun injectDark(view: WebView) {
+        if (!darkMode()) {
+            view.evaluateJavascript("var e=document.getElementById('museai-dark');if(e)e.remove();", null)
+            return
+        }
+        val css = "html{background:#07101f!important;filter:invert(0.92) hue-rotate(185deg) saturate(0.82) brightness(0.94)!important}" +
+            "img,video,canvas,picture{filter:invert(1) hue-rotate(180deg)!important}"
+        val js = "(function(){var e=document.getElementById('museai-dark');" +
+            "if(!e){e=document.createElement('style');e.id='museai-dark';document.documentElement.appendChild(e);}" +
+            "e.textContent=" + org.json.JSONObject.quote(css) + ";})();"
+        view.evaluateJavascript(js, null)
+    }
     fun peek(uuid: String): WebView? = pool[uuid]
 
     fun activeWebView(uuid: String?): WebView? = uuid?.let { pool[it] }
@@ -147,8 +165,16 @@ class WebPool(
                 ?.replace("Version/4.0 ", "")
             mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
         }
+        webView.setBackgroundColor(Color.parseColor("#07101F"))
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
+            WebSettingsCompat.setAlgorithmicDarkeningAllowed(webView.settings, darkMode())
+        }
 
         webView.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView, url: String?) {
+                super.onPageFinished(view, url)
+                injectDark(view)
+            }
             override fun shouldOverrideUrlLoading(
                 view: WebView,
                 request: WebResourceRequest

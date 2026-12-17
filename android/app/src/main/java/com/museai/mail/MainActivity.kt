@@ -3,7 +3,9 @@ package com.museai.mail
 import android.app.AlertDialog
 import android.content.Intent
 import android.content.res.Configuration
+import android.graphics.BitmapFactory
 import android.graphics.Color
+import android.widget.ImageView
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
@@ -60,6 +62,7 @@ class MainActivity : ComponentActivity() {
         state = Store.load(this)
         pool = WebPool(
             activity = this,
+            darkMode = { state.darkMode },
             onTitle = { uuid, title -> onWebTitle(uuid, title) },
             onFileChooser = { callback, params ->
                 fileCallback?.onReceiveValue(null)
@@ -202,6 +205,7 @@ class MainActivity : ComponentActivity() {
 
     private fun renderAll() {
         renderModeBar()
+        addModeExtras()
         renderRail()
         renderContent()
         Store.save(this, state)
@@ -213,7 +217,8 @@ class MainActivity : ComponentActivity() {
             ViewMode.SINGLE to "SINGLE",
             ViewMode.SPLIT2 to "SPLIT 2",
             ViewMode.SPLIT3 to "SPLIT 3",
-            ViewMode.STACK to "STACK"
+            ViewMode.STACK to "STACK",
+            ViewMode.SURF to "🌊 SURF FED"
         ).forEach { (mode, label) ->
             val selected = state.mode == mode
             val b = smallButton(label) { setMode(mode) }
@@ -229,9 +234,44 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun themeColors(): IntArray = when (state.theme) {
+        "violet" -> intArrayOf(Color.parseColor("#12071F"), Color.parseColor("#7C3AED"), Color.parseColor("#E879F9"))
+        "teal" -> intArrayOf(Color.parseColor("#02181A"), Color.parseColor("#0D9488"), Color.parseColor("#2DD4BF"))
+        "sunset" -> intArrayOf(Color.parseColor("#1A0B12"), Color.parseColor("#EA580C"), Color.parseColor("#FBBF24"))
+        else -> intArrayOf(Color.parseColor("#07101F"), Color.parseColor("#2563EB"), Color.parseColor("#38BDF8"))
+    }
+    private fun gradientBg(): GradientDrawable = GradientDrawable(
+        GradientDrawable.Orientation.TL_BR, themeColors()
+    )
+    private fun iconView(serviceId: String, sizeDp: Int): ImageView {
+        val iv = ImageView(this)
+        iv.layoutParams = LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp))
+        try {
+            assets.open("icons/$serviceId.png").use { iv.setImageBitmap(BitmapFactory.decodeStream(it)) }
+        } catch (e: Exception) { iv.setBackgroundColor(COLOR_BLUE) }
+        return iv
+    }
     private fun setMode(mode: ViewMode) {
         state.mode = mode
         renderAll()
+    }
+
+    private fun addModeExtras() {
+        val dark = smallButton(if (state.darkMode) "🌙 DARK ON" else "☀️ DARK OFF") {
+            state.darkMode = !state.darkMode
+            pool.applyDarkToAll()
+            renderAll()
+        }
+        dark.layoutParams = LinearLayout.LayoutParams(0, dp(40), 1f).apply { marginEnd = dp(6) }
+        modeBar.addView(dark)
+        val theme = smallButton("🎨 ${state.theme.uppercase()}") {
+            val i = THEMES.indexOf(state.theme)
+            state.theme = THEMES[(i + 1) % THEMES.size]
+            renderAll()
+        }
+        theme.layoutParams = LinearLayout.LayoutParams(0, dp(40), 1f)
+        modeBar.addView(theme)
+        modeBar.background = gradientBg()
     }
 
     // ---------- rail ----------
@@ -306,7 +346,10 @@ class MainActivity : ComponentActivity() {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
             )
         }
-        center.addView(text(account.label, 17f, COLOR_TEXT, bold = true).apply {
+        center.addView(iconView(service.id, 30).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(30), dp(30)).apply { gravity = Gravity.CENTER_HORIZONTAL }
+        })
+        center.addView(text(account.label, 15f, COLOR_TEXT, bold = true).apply {
             gravity = Gravity.CENTER
         })
         center.addView(text(service.initials, 10f, parseColor(service.colorHex), bold = true).apply {
@@ -387,7 +430,61 @@ class MainActivity : ComponentActivity() {
             ViewMode.SPLIT2 -> renderSplit(2)
             ViewMode.SPLIT3 -> renderSplit(3)
             ViewMode.STACK -> renderStack()
+            ViewMode.SURF -> renderSurf()
         }
+    }
+
+    private fun renderSurf() {
+        pool.surfStartUrl = state.surfUrl
+        pool.setDisplayed(listOf(SURF_UUID))
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+            )
+            background = gradientBg()
+        }
+        val bar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(8), dp(6), dp(8), dp(6))
+        }
+        bar.addView(iconView("surf-fed", 34))
+        val addr = EditText(this).apply {
+            setText(state.surfUrl)
+            setSingleLine(true)
+            setTextColor(COLOR_TEXT)
+            setHintTextColor(COLOR_MUTED)
+            hint = "Address or search the web"
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        bar.addView(addr)
+        fun go(raw: String) {
+            val q = raw.trim()
+            val url = when {
+                q.startsWith("http://") || q.startsWith("https://") -> q
+                Regex("^[\\w-]+(\\.[\\w-]+)+.*").matches(q) -> "https://" + q
+                else -> "https://duckduckgo.com/?q=" + Uri.encode(q)
+            }
+            state.surfUrl = url
+            pool.surfStartUrl = url
+            val wv = pool.obtain(surfAccount)
+            wv.loadUrl(url)
+            Store.save(this, state)
+        }
+        bar.addView(smallButton("GO") { go(addr.text.toString()) })
+        bar.addView(smallButton("←") { pool.peek(SURF_UUID)?.let { if (it.canGoBack()) it.goBack() } })
+        bar.addView(smallButton("→") { pool.peek(SURF_UUID)?.let { if (it.canGoForward()) it.goForward() } })
+        bar.addView(smallButton("↻") { pool.peek(SURF_UUID)?.reload() })
+        bar.addView(smallButton("⌂") { go("https://www.fedpromptly.com/") })
+        column.addView(bar)
+        val webView = pool.obtain(surfAccount)
+        (webView.parent as? ViewGroup)?.removeView(webView)
+        webView.layoutParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
+        )
+        column.addView(webView)
+        contentContainer.addView(column)
     }
 
     private fun renderSplit(paneCount: Int) {

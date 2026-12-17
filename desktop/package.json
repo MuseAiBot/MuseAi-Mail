@@ -11,6 +11,7 @@
       "renderer/**/*",
       "src/**/*",
       "assets/icon.png",
+      "assets/icons/**/*",
       "package.json"
     ],
     "linux": {
@@ -66,5 +67,5 @@
     "start": "electron .",
     "test": "node --test tests/core.test.js"
   },
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

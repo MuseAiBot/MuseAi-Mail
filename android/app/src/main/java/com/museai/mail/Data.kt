@@ -36,14 +36,20 @@ data class Account(
     )
 }
 
-enum class ViewMode { SINGLE, SPLIT2, SPLIT3, STACK }
+enum class ViewMode { SINGLE, SPLIT2, SPLIT3, STACK, SURF }
+val THEMES = listOf("blue", "violet", "teal", "sunset")
+const val SURF_UUID = "surf-fed-instance"
+val surfAccount = Account(uuid = SURF_UUID, serviceId = "surf-fed", label = "Surf Fed")
 
 data class AppState(
     val accounts: MutableList<Account> = mutableListOf(),
     var mode: ViewMode = ViewMode.SINGLE,
     var selectedUuid: String? = null,
     /** Account uuids shown in split panes, in order. */
-    val paneUuids: MutableList<String> = mutableListOf()
+    val paneUuids: MutableList<String> = mutableListOf(),
+    var darkMode: Boolean = true,
+    var theme: String = "blue",
+    var surfUrl: String = "https://www.fedpromptly.com/"
 ) {
     fun account(uuid: String?): Account? = accounts.firstOrNull { it.uuid == uuid }
     fun selected(): Account? = account(selectedUuid) ?: accounts.firstOrNull()
@@ -80,8 +86,9 @@ object Catalog {
         Service("icloud-hide", "iCloud Hide My Email", "https://www.icloud.com/settings/", "#3693F3", "HME", true)
     )
 
+    val surf = Service("surf-fed", "Surf Fed", "https://www.fedpromptly.com/", "#2563EB", "SF")
     fun byId(id: String): Service? =
-        services.firstOrNull { it.id == id } ?: forwarding.firstOrNull { it.id == id }
+        if (id == "surf-fed") surf else services.firstOrNull { it.id == id } ?: forwarding.firstOrNull { it.id == id }
 }
 
 /** SharedPreferences JSON persistence: accounts, labels, mode, panes. */
@@ -112,6 +119,9 @@ object Store {
                 ViewMode.valueOf(root.optString("mode", ViewMode.SINGLE.name))
             }.getOrDefault(ViewMode.SINGLE)
             state.selectedUuid = root.optString("selectedUuid").ifBlank { null }
+            state.darkMode = root.optBoolean("darkMode", true)
+            state.theme = root.optString("theme", "blue").takeIf { it in THEMES } ?: "blue"
+            state.surfUrl = root.optString("surfUrl", "https://www.fedpromptly.com/")
             val panes = root.optJSONArray("paneUuids") ?: JSONArray()
             for (i in 0 until panes.length()) state.paneUuids += panes.optString(i)
             state
@@ -139,6 +149,9 @@ object Store {
             .put("mode", state.mode.name)
             .put("selectedUuid", state.selectedUuid ?: "")
             .put("paneUuids", panes)
+            .put("darkMode", state.darkMode)
+            .put("theme", state.theme)
+            .put("surfUrl", state.surfUrl)
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().putString(KEY, root.toString()).apply()
     }
