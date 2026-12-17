@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use MuseAi-Mail, please cite it as below."
+title: "MuseAi-Mail"
+type: software
+version: "0.1.0"
+date-released: "2026-12-17"
+license: MIT
+abstract: "Clean webview mail app for desktop and Android. Every mail service in its own isolated webview, sub-accounts GM1/GM2 renamed HUN/TAT, split 2/3 view. No ads, no bloat, no subscription begging."
+repository-code: "https://github.com/MuseAiBot/MuseAi-Mail"
+authors:
+  - name: "Git-FED"
