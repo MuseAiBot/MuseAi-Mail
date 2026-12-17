@@ -63,8 +63,9 @@ test('policy: own hosts + auth allowed, others external, permissions', () => {
   assert.ok(!policy.permissionDecision('notifications', 'https://evil.example.com/', gmail));
 });
 test('policy: unique download names', () => {
-  const existing = new Set(['/dl/report.pdf', '/dl/report (1).pdf']);
-  assert.equal(policy.uniqueDownloadName('/dl', 'report.pdf', (p) => existing.has(p)), 'report (2).pdf');
+  const dir = path.join(path.parse(__dirname).root, 'dl');
+  const existing = new Set([path.join(dir, 'report.pdf'), path.join(dir, 'report (1).pdf')]);
+  assert.equal(policy.uniqueDownloadName(dir, 'report.pdf', (p) => existing.has(p)), 'report (2).pdf');
   assert.equal(policy.uniqueDownloadName('/dl', '../../etc/passwd', () => false), 'passwd');
 });
 test('layout panes + LRU evictions cap 3', () => {
