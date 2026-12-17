@@ -24,6 +24,7 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "deleteAppDataOnUninstall": false,
+      "oneClick": false,
       "perMachine": false
     },
     "portable": {
