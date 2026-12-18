@@ -52,7 +52,7 @@
   },
   "description": "All your mail services in one clean webview frame. No ads, no bloat, no subscription begging.",
   "devDependencies": {
-    "electron": "35.2.0",
+    "electron": "45.7.0",
     "electron-builder": "25.1.8"
   },
   "license": "MIT",
