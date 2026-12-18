@@ -30,7 +30,7 @@ Two builds, same app:
 
 ### SmartScreen warning, plainly
 
-v0.1.0 Windows builds are **unsigned**. There is no code-signing
+Current Windows builds (v0.2.1) are **unsigned**. There is no code-signing
 certificate behind them yet, so Windows SmartScreen will likely show
 "Windows protected your PC" with an unknown publisher when you first run
 the installer or the portable file.
@@ -77,7 +77,7 @@ losing a login would hurt; the exact path is shown in the app settings.
 ## Android
 
 MuseAi-Mail for Android is distributed as an **APK from GitHub Releases**,
-sideloaded. It is not in the Google Play Store in v0.1.0, so Android will
+sideloaded. It is not in the Google Play Store yet, so Android will
 ask for permission to install from your browser or file manager the first
 time. That prompt is normal for sideloading. Only grant it for the install,
 and only for an APK whose SHA-256 matches the release notes.
@@ -123,6 +123,8 @@ Download the new APK, verify the hash, tap it, and choose update. If
 Android says the app was not installed or signatures do not match, stop:
 that is the signing-key case above. Do not uninstall until you have read
 that section and you are ready to sign in everywhere again.
+
+Current release filenames: `MuseAi-Mail-Setup-0.2.1.exe`, `MuseAi-Mail-Portable-0.2.1.exe`, `MuseAi-Mail-0.2.1.AppImage`, `MuseAi-Mail-0.2.1-debug.apk`. The app also checks GitHub Releases for a newer version and tells you in-app; on Android it shows the signing-key warning before you download an update.
 
 ## First run, both platforms
 

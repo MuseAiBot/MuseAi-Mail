@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MuseAi-Mail services catalog",
+  "type": "object",
+  "required": [
+    "version",
+    "services"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer"
+    },
+    "count": {
+      "type": "integer"
+    },
+    "services": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "group",
+          "webmailUrl",
+          "loginUrl",
+          "color",
+          "initials",
+          "forwardingOnly",
+          "notes"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "group": {
+            "enum": [
+              "big-webmail",
+              "privacy",
+              "regional",
+              "disposable",
+              "business",
+              "isp",
+              "forwarding",
+              "custom",
+              "ai-agents-botted"
+            ]
+          },
+          "webmailUrl": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://"
+          },
+          "loginUrl": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://"
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$"
+          },
+          "initials": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4
+          },
+          "forwardingOnly": {
+            "type": "boolean"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "domains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "enum": [
+              "active",
+              "migrated",
+              "defunct",
+              "unverified",
+              "custom"
+            ]
+          },
+          "custom": {
+            "type": "boolean"
+          },
+          "lastVerified": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "loginRisk": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

@@ -8,8 +8,8 @@ There are two ways a service gets into the rail:
 2. **Catalog contribution**, a pull request adding the service to the
    built-in `services.json` so it ships for everyone.
 
-The built-in catalog has 65 entries (59 mailbox/disposable + 6
-forwarding-only), picked from [EMAIL-SERVICES.md](EMAIL-SERVICES.md), the
+The built-in catalog has 71 entries (61 mailbox/disposable + 6
+forwarding-only + 4 AI-agent/botted), picked from [EMAIL-SERVICES.md](EMAIL-SERVICES.md), the
 583-gross-row research list. All services are allowed; the presets are just
 the starting rail, not a whitelist.
 
@@ -61,13 +61,15 @@ entries that fail it do not merge.
 |---|---|---|
 | `id` | Unique, kebab-case, `^[a-z0-9-]+$`, never reused after removal | `"inbox-lv"` |
 | `name` | Display name as the provider writes it | `"Inbox.lv"` |
-| `group` | One of `big-webmail`, `privacy`, `regional`, `disposable`, `business`, `isp`, `forwarding`, `custom` | `"regional"` |
+| `group` | One of `big-webmail`, `privacy`, `regional`, `disposable`, `business`, `isp`, `forwarding`, `ai-agents-botted`, `custom` | `"regional"` |
 | `webmailUrl` | HTTPS URL of the webmail itself, the page that opens in the pane | `"https://www.inbox.lv/"` |
 | `loginUrl` | HTTPS URL of the provider's sign-in page | `"https://www.inbox.lv/"` |
 | `color` | `#RRGGBB` hex, close to the provider's brand color, readable on dark | `"#1B7F4D"` |
 | `initials` | 1 to 4 characters for the letter badge | `"IL"` |
 | `forwardingOnly` | `true` only if there is no mailbox; see rules below | `false` |
 | `notes` | One honest line: login method, limits, successor if migrated | `"Baltics webmail; enable IMAP in options if needed"` |
+| `lastVerified` | Catalog-review date `YYYY-MM-DD`. Review date only, never a claim that webview sign-in was proven | `"2026-12-17"` |
+| `loginRisk` | Known sign-in risk, plainly: `unverified`, `high-google-webview-block-possible`, `medium-provider-may-challenge-webview`, `public-inbox`, `api-no-inbox`, `none-no-mailbox` | `"unverified"` |
 
 ### Optional fields
 
@@ -77,8 +79,12 @@ entries that fail it do not merge.
 | `status` | One of `active`, `migrated`, `defunct`, `unverified`, `custom`. Default assumption is active; say so if it is not. |
 | `custom` | `false` for built-ins. Custom user services set this in local config, never in the shipped file. |
 
-No extra fields. `additionalProperties` is off in the schema on purpose, so
-the catalog stays one shape on desktop and Android.
+No extra fields beyond the ones above. The schema file must list every
+field and group the catalog uses, including `ai-agents-botted`,
+`lastVerified`, and `loginRisk`; if schema and catalog disagree, that is
+a bug to fix in the same change, so the catalog stays one shape on
+desktop and Android. `desktop/src/catalog.json` must stay byte-identical
+to `services.json`.
 
 ### Rules that get a pull request rejected
 
@@ -100,9 +106,11 @@ the catalog stays one shape on desktop and Android.
   recorded in the pull request description. Legacy and migrating providers
   especially: the URL that worked in 2019 is not evidence.
 - **Duplicate id or duplicate service under a second name.** Check the
-  existing 65 ids first. Grouped brands that share one login (Hotmail under
+  existing 71 ids first. Grouped brands that share one login (Hotmail under
   Outlook, Verizon under AOL) belong in `notes` and `domains`, not as a
-  second entry, unless they truly have separate webmail.
+  second entry, unless they truly have separate webmail or a separate work
+  login, the way Google Workspace and Microsoft 365 sit beside personal
+  Gmail and Outlook.
 - **Real credentials or private mail in screenshots.** Mock inboxes and
   labels like HUN/TAT/GM1 only.
 
@@ -133,10 +141,12 @@ the catalog stays one shape on desktop and Android.
   "notes": "Baltics webmail; Premium for custom domain",
   "domains": ["inbox.lv"],
   "status": "active",
-  "custom": false
+  "custom": false,
+  "lastVerified": "2026-12-17",
+  "loginRisk": "unverified"
 }
 ```
 
 Not sure which group a service belongs in? Open an issue with the name and
 webmail address first. Service requests are welcome; that is how the rail
-grows past the first 65.
+grows past the first 71.

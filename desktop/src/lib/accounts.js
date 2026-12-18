@@ -24,9 +24,29 @@ function renameAccount(accounts, id, label) {
   if (!found) throw new Error('account not found');
   return next;
 }
+const ACCOUNT_ID_RE = /^[A-Za-z0-9-]{8,64}$/;
+function isValidAccountId(accountId) { return ACCOUNT_ID_RE.test(String(accountId || '')); }
 function partitionFor(accountId) {
-  if (!/^[A-Za-z0-9-]{8,64}$/.test(String(accountId))) throw new Error('bad account id');
+  if (!isValidAccountId(accountId)) throw new Error('bad account id');
   return `persist:museai-mail:${accountId}`;
+}
+// Per-account dark override: true/false wins, null/undefined = follow global.
+function setAccountDarkMode(accounts, id, value) {
+  if (value !== true && value !== false && value !== null && value !== undefined) throw new Error('bad darkMode value');
+  let found = false;
+  const next = accounts.map((a) => {
+    if (a.id !== id) return a;
+    found = true;
+    const copy = { ...a };
+    if (value === null || value === undefined) delete copy.darkMode; else copy.darkMode = value;
+    return copy;
+  });
+  if (!found) throw new Error('account not found');
+  return next;
+}
+function effectiveDarkMode(account, globalDarkMode) {
+  if (account && (account.darkMode === true || account.darkMode === false)) return account.darkMode;
+  return globalDarkMode !== false;
 }
 function defaultAccounts(uuidFn) {
   return [
@@ -46,4 +66,4 @@ function makeCustomService(name, url, uuid) {
     domains: [u.hostname], status: 'active', custom: true,
   };
 }
-module.exports = { LABEL_MAX, cleanLabel, nextLabel, createAccount, renameAccount, partitionFor, defaultAccounts, makeCustomService };
+module.exports = { LABEL_MAX, ACCOUNT_ID_RE, isValidAccountId, cleanLabel, nextLabel, createAccount, renameAccount, partitionFor, setAccountDarkMode, effectiveDarkMode, defaultAccounts, makeCustomService };

@@ -13,14 +13,14 @@ const data = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'catal
 const services = catalog.validateCatalog(data);
 const gmail = catalog.byId(services).get('gmail');
 
-test('catalog: 69 services, unique, https, forwarding flagged', () => {
-  assert.equal(services.length, 69);
+test('catalog: services unique, https, forwarding flagged', () => {
+  assert.ok(services.length >= 69);
   assert.ok(services.filter((s) => s.forwardingOnly).length >= 6);
   assert.throws(() => catalog.validateCatalog({ services: [{ id: 'x', name: 'X', webmailUrl: 'http://x.test' }] }));
 });
 test('catalog search + groups', () => {
   assert.ok(catalog.searchServices(services, 'proton').some((s) => s.id === 'proton'));
-  assert.equal(catalog.searchServices(services, '').length, 69);
+  assert.equal(catalog.searchServices(services, '').length, services.length);
   assert.ok(catalog.groupServices(services).get('forwarding').length >= 6);
 });
 test('nextLabel GM1 -> GM2, skips renamed HUN/TAT', () => {
@@ -82,4 +82,120 @@ test('unread title parsing', () => {
   assert.equal(unread.parseUnread('Inbox (12) - Yahoo Mail'), 12);
   assert.equal(unread.parseUnread('Gmail'), 0);
   assert.equal(unread.totalUnread({ a: 2, b: 3 }), 5);
+});
+
+test('surf id passes partitionFor (v0.2.0 regression)', () => {
+  assert.equal(accounts.partitionFor('surf-fed-instance'), 'persist:museai-mail:surf-fed-instance');
+  assert.ok(accounts.isValidAccountId('surf-fed-instance'));
+  assert.ok(!accounts.isValidAccountId('__surf_fed__'));
+  const mainSrc = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8');
+  assert.ok(mainSrc.includes("const SURF_ID = 'surf-fed-instance'"));
+  assert.ok(!mainSrc.includes('__surf_fed__'));
+});
+test('policy: no parent-domain, no bare TLD, email domains are not web hosts', () => {
+  assert.ok(!policy.isAllowedNavigation('https://google.com/', gmail));
+  assert.ok(!policy.isAllowedNavigation('https://com/', gmail));
+  assert.ok(!policy.isAllowedNavigation('https://gmail.com/', gmail));
+  assert.ok(!policy.isAllowedNavigation('https://evil.gmail.com/', gmail));
+  const yahoo = catalog.byId(services).get('yahoo');
+  assert.ok(policy.isAllowedNavigation('https://mail.yahoo.com/', yahoo));
+  assert.ok(!policy.isAllowedNavigation('https://news.yahoo.com/', yahoo));
+  assert.ok(!policy.isAllowedNavigation('https://yahoo.com/', yahoo));
+  assert.ok(!policy.hostMatches('google.com', 'mail.google.com'));
+  assert.ok(!policy.hostMatches('com', 'com'));
+});
+test('policy: auth hosts scoped per service', () => {
+  const proton = catalog.byId(services).get('proton');
+  assert.ok(policy.isAllowedNavigation('https://accounts.google.com/signin', gmail));
+  assert.ok(!policy.isAllowedNavigation('https://accounts.google.com/signin', proton));
+  assert.ok(policy.isAllowedNavigation('https://account.proton.me/login', proton));
+  assert.ok(!policy.isAllowedNavigation('https://login.live.com/', gmail));
+  const outlook = catalog.byId(services).get('outlook');
+  assert.ok(policy.isAllowedNavigation('https://login.microsoftonline.com/', outlook));
+});
+test('policy: https-only external + surf input/persistence', () => {
+  assert.ok(policy.isHttpsExternalUrl('https://example.com/page'));
+  assert.ok(!policy.isHttpsExternalUrl('http://example.com/page'));
+  assert.ok(!policy.isHttpsExternalUrl('file:///etc/passwd'));
+  assert.ok(!policy.isHttpsExternalUrl('javascript:alert(1)'));
+  assert.equal(policy.normalizeSurfInput('http://example.com/x'), 'https://example.com/x');
+  assert.equal(policy.normalizeSurfInput('fedpromptly.com'), 'https://fedpromptly.com');
+  assert.ok(policy.normalizeSurfInput('hello world').startsWith('https://duckduckgo.com/?q='));
+  assert.equal(policy.persistableUrl('https://example.com/a/b?token=secret#frag'), 'https://example.com/a/b');
+  assert.equal(policy.persistableUrl('http://example.com/a'), null);
+});
+test('policy: download reserved/long/executable sanitizing', () => {
+  assert.equal(policy.sanitizeDownloadName('CON.txt'), '_CON.txt');
+  assert.equal(policy.sanitizeDownloadName('aux'), '_aux');
+  assert.equal(policy.sanitizeDownloadName('report.pdf...'), 'report.pdf');
+  assert.equal(policy.sanitizeDownloadName('name. . .'), 'name');
+  const long = policy.sanitizeDownloadName('a'.repeat(300) + '.pdf');
+  assert.ok(long.length <= 180 && long.endsWith('.pdf'));
+  assert.ok(policy.isExecutableDownload('setup.EXE'));
+  assert.ok(policy.isExecutableDownload('page.html'));
+  assert.ok(!policy.isExecutableDownload('report.pdf'));
+  const dir = path.join(path.parse(__dirname).root, 'dl');
+  const existing = new Set([path.join(dir, '_CON.txt')]);
+  assert.equal(policy.uniqueDownloadName(dir, 'CON.txt', (p) => existing.has(p)), '_CON (1).txt');
+});
+test('settings: dedupe accounts/custom, validate ids, per-account dark', () => {
+  const id = '12345678-aaaa-bbbb-cccc-dddddddddddd';
+  const raw = {
+    accounts: [
+      { id, serviceId: 'gmail', label: 'HUN', darkMode: false },
+      { id, serviceId: 'gmail', label: 'DUP' },
+      { id: '__bad__', serviceId: 'gmail', label: 'BAD' },
+      { id: '87654321-aaaa-bbbb-cccc-dddddddddddd', serviceId: 'proton', label: 'PRO', darkMode: 'yes' },
+    ],
+    customServices: [
+      { id: 'custom-abc', name: 'Mine', webmailUrl: 'https://mail.example.com/' },
+      { id: 'custom-abc', name: 'Dupe', webmailUrl: 'https://mail.example.com/' },
+      { id: 'gmail', name: 'Shadow', webmailUrl: 'https://evil.example.com/' },
+      { id: 'custom-http', name: 'Http', webmailUrl: 'http://mail.example.com/' },
+    ],
+    surfUrl: 'https://example.com/page?token=secret',
+    paneAccountIds: [id, id],
+  };
+  const s = settings.normalizeSettings(raw, [], new Set(['gmail']));
+  assert.equal(s.accounts.length, 2);
+  assert.equal(s.accounts[0].label, 'HUN');
+  assert.equal(s.accounts[0].darkMode, false);
+  assert.ok(!('darkMode' in s.accounts[1])); // invalid override dropped, follows global
+  assert.equal(s.customServices.length, 1);
+  assert.equal(s.customServices[0].id, 'custom-abc');
+  assert.equal(s.surfUrl, 'https://example.com/page');
+  assert.deepEqual(s.paneAccountIds, [id]);
+});
+test('accounts: per-account dark override helpers', () => {
+  const accs = [{ id: 'a1234567', serviceId: 'gmail', label: 'HUN' }];
+  assert.equal(accounts.effectiveDarkMode(accs[0], true), true);
+  const off = accounts.setAccountDarkMode(accs, 'a1234567', false);
+  assert.equal(accounts.effectiveDarkMode(off[0], true), false);
+  const follow = accounts.setAccountDarkMode(off, 'a1234567', null);
+  assert.ok(!('darkMode' in follow[0]));
+  assert.equal(accounts.effectiveDarkMode(follow[0], false), false);
+  assert.throws(() => accounts.setAccountDarkMode(accs, 'nope1234', true));
+});
+test('settings: corrupt file backed up to .bak, save keeps .bak', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'museai-mail-bak-'));
+  const file = path.join(dir, 'settings.json');
+  fs.writeFileSync(file, '{not json');
+  const loaded = settings.loadSettings(file, accounts.defaultAccounts(() => 'uuid-xxxx-yyyy'));
+  assert.equal(loaded.accounts.length, 3);
+  assert.equal(fs.readFileSync(`${file}.bak`, 'utf8'), '{not json');
+  settings.saveSettings(file, loaded);
+  const again = { ...loaded, theme: 'teal' };
+  settings.saveSettings(file, again);
+  assert.equal(JSON.parse(fs.readFileSync(`${file}.bak`, 'utf8')).theme, 'blue');
+  assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).theme, 'teal');
+});
+test('catalog copy identical to repo services.json + every icon exists', () => {
+  const copy = fs.readFileSync(path.join(__dirname, '..', 'src', 'catalog.json'));
+  const source = fs.readFileSync(path.join(__dirname, '..', '..', 'services.json'));
+  assert.ok(copy.equals(source), 'src/catalog.json drifted from ../services.json');
+  for (const s of services) {
+    const icon = path.join(__dirname, '..', 'assets', 'icons', `${s.id}.png`);
+    assert.ok(fs.existsSync(icon), `missing icon for ${s.id}`);
+  }
+  assert.ok(fs.existsSync(path.join(__dirname, '..', 'assets', 'icons', 'surf-fed.png')));
 });

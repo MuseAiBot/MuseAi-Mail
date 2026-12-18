@@ -15,11 +15,15 @@ import android.view.View
 import android.view.ViewGroup
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
+import android.text.Editable
+import android.text.TextWatcher
+import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
+import android.widget.ListView
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
@@ -29,7 +33,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.net.toUri
 
 /**
- * MuseAi-Mail Android v0.1.0.
+ * MuseAi-Mail Android v0.2.1.
  *
  * Simple webview app, clean frame: each mail service opens its own
  * webmail in an isolated webview, sub-account icons GM1/GM2 with +
@@ -45,6 +49,8 @@ class MainActivity : ComponentActivity() {
     private lateinit var contentContainer: FrameLayout
     private lateinit var modeBar: LinearLayout
     private val unread = mutableMapOf<String, Int>()
+    private var lastTouchedUuid: String? = null
+    private var surfAddr: EditText? = null
     private var fileCallback: ValueCallback<Array<Uri>>? = null
 
     private val fileLauncher = registerForActivityResult(
@@ -59,11 +65,20 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Catalog.init(this)
         state = Store.load(this)
         pool = WebPool(
             activity = this,
             darkMode = { state.darkMode },
             onTitle = { uuid, title -> onWebTitle(uuid, title) },
+            onNavigate = { uuid, url -> onWebNavigate(uuid, url) },
+            onIsolationError = { account ->
+                Toast.makeText(
+                    this,
+                    "Isolation error: ${account.label} was not loaded in a shared profile",
+                    Toast.LENGTH_LONG
+                ).show()
+            },
             onFileChooser = { callback, params ->
                 fileCallback?.onReceiveValue(null)
                 fileCallback = callback
@@ -78,7 +93,17 @@ class MainActivity : ComponentActivity() {
         )
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                val active = pool.activeWebView(state.selectedUuid)
+                // Back targets the pane the user is actually looking
+                // at: Surf in SURF mode, last-touched pane in split,
+                // selected account in single. Never hidden mail.
+                val targetUuid = when (state.mode) {
+                    ViewMode.SURF -> SURF_UUID
+                    ViewMode.SPLIT2, ViewMode.SPLIT3 ->
+                        lastTouchedUuid?.takeIf { it in state.paneUuids }
+                            ?: state.selectedUuid
+                    else -> state.selectedUuid
+                }
+                val active = pool.activeWebView(targetUuid)
                 when {
                     active != null && active.canGoBack() -> active.goBack()
                     state.mode != ViewMode.SINGLE -> setMode(ViewMode.SINGLE)
@@ -89,6 +114,16 @@ class MainActivity : ComponentActivity() {
                 }
             }
         })
+        buildUi()
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        // Rotation must not destroy live WebViews or compose drafts:
+        // configChanges keeps the activity (and pool) alive, we only
+        // rebuild the chrome layout for the new orientation. Panes
+        // reattach the same pooled WebViews in renderContent.
+        surfAddr = null
         buildUi()
     }
 
@@ -122,7 +157,7 @@ class MainActivity : ComponentActivity() {
             ScrollView(this).apply {
                 setBackgroundColor(COLOR_PANEL)
                 addView(railContainer)
-                layoutParams = LinearLayout.LayoutParams(dp(112), ViewGroup.LayoutParams.MATCH_PARENT)
+                layoutParams = LinearLayout.LayoutParams(dp(132), ViewGroup.LayoutParams.MATCH_PARENT)
             }
         } else {
             HorizontalScrollView(this).apply {
@@ -144,7 +179,7 @@ class MainActivity : ComponentActivity() {
         rightColumn.addView(topBar())
         if (!pool.multiProfileSupported) rightColumn.addView(fallbackBanner())
         modeBar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
+            orientation = LinearLayout.VERTICAL
             setPadding(dp(8), dp(6), dp(8), dp(6))
             setBackgroundColor(COLOR_PANEL)
         }
@@ -213,6 +248,10 @@ class MainActivity : ComponentActivity() {
 
     private fun renderModeBar() {
         modeBar.removeAllViews()
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+        }
+        modeBar.addView(row)
         listOf(
             ViewMode.SINGLE to "SINGLE",
             ViewMode.SPLIT2 to "SPLIT 2",
@@ -227,10 +266,10 @@ class MainActivity : ComponentActivity() {
                 if (selected) COLOR_BLUE else COLOR_BORDER
             )
             b.setTextColor(if (selected) Color.WHITE else COLOR_MUTED)
-            b.layoutParams = LinearLayout.LayoutParams(0, dp(40), 1f).apply {
+            b.layoutParams = LinearLayout.LayoutParams(0, dp(48), 1f).apply {
                 marginEnd = dp(6)
             }
-            modeBar.addView(b)
+            row.addView(b)
         }
     }
 
@@ -257,38 +296,65 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun addModeExtras() {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, dp(6), 0, 0)
+        }
+        modeBar.addView(row)
         val dark = smallButton(if (state.darkMode) "🌙 DARK ON" else "☀️ DARK OFF") {
             state.darkMode = !state.darkMode
             pool.applyDarkToAll()
             renderAll()
         }
-        dark.layoutParams = LinearLayout.LayoutParams(0, dp(40), 1f).apply { marginEnd = dp(6) }
-        modeBar.addView(dark)
+        dark.layoutParams = LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginEnd = dp(6) }
+        row.addView(dark)
         val bottedBtn = smallButton(if (state.mailList == "botted") "👤 HUMAN MAIL" else "🤖 BOTTED MAIL") {
             state.mailList = if (state.mailList == "botted") "human" else "botted"
             renderAll()
         }
-        bottedBtn.layoutParams = LinearLayout.LayoutParams(0, dp(40), 1f).apply { marginEnd = dp(6) }
-        modeBar.addView(bottedBtn)
+        bottedBtn.layoutParams = LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginEnd = dp(6) }
+        row.addView(bottedBtn)
         val theme = smallButton("🎨 ${state.theme.uppercase()}") {
             val i = THEMES.indexOf(state.theme)
             state.theme = THEMES[(i + 1) % THEMES.size]
             renderAll()
         }
-        theme.layoutParams = LinearLayout.LayoutParams(0, dp(40), 1f)
-        modeBar.addView(theme)
+        theme.layoutParams = LinearLayout.LayoutParams(0, dp(48), 1f)
+        row.addView(theme)
         modeBar.background = gradientBg()
     }
+
+    /** Accounts in the current list only. Botted never leaks into
+     *  Human and human never leaks into Botted, anywhere: rail,
+     *  stack, split panes, and the pane picker all use this. */
+    private fun visibleAccounts(): List<Account> =
+        if (state.mailList == "botted") {
+            state.accounts.filter { Catalog.isBotted(it.serviceId) }
+        } else {
+            state.accounts.filter { !Catalog.isBotted(it.serviceId) }
+        }
 
     // ---------- rail ----------
 
     private fun renderRail() {
         railContainer.removeAllViews()
+        railContainer.orientation =
+            if (state.mailList == "botted" || isLandscape()) {
+                LinearLayout.VERTICAL
+            } else {
+                LinearLayout.HORIZONTAL
+            }
         if (state.mailList == "botted") {
             railContainer.addView(text(
                 "🤖 BOTTED MAIL\nAI AGENTS ONLY — NOT HUMAN MAIL\nAgent inboxes + disposable public mail. Swap back for the original human list.",
                 13f, Color.parseColor("#FBBF24"), bold = true
-            ).apply { setPadding(dp(8), dp(8), dp(8), dp(10)) })
+            ).apply {
+                setPadding(dp(8), dp(8), dp(8), dp(10))
+                layoutParams = LinearLayout.LayoutParams(
+                    if (isLandscape()) ViewGroup.LayoutParams.MATCH_PARENT else dp(340),
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+            })
             Catalog.botted.forEach { service ->
                 val row = LinearLayout(this).apply {
                     orientation = LinearLayout.HORIZONTAL
@@ -301,7 +367,7 @@ class MainActivity : ComponentActivity() {
                 row.addView(text("  ${service.name}\n  tap + add bot account", 12f, COLOR_TEXT, bold = true))
                 railContainer.addView(row)
             }
-            val botAccounts = state.accounts.filter { a -> Catalog.botted.any { it.id == a.serviceId } }
+            val botAccounts = visibleAccounts()
             botAccounts.forEach { account -> railContainer.addView(accountTile(account)) }
             return
         }
@@ -310,7 +376,7 @@ class MainActivity : ComponentActivity() {
             12f, COLOR_TEXT, bold = true
         ).apply { setPadding(dp(8), dp(6), dp(8), dp(6)) })
         val landscape = isLandscape()
-        val groups = state.accounts.groupBy { it.serviceId }
+        val groups = visibleAccounts().groupBy { it.serviceId }
         // Catalog order first, custom services after.
         val orderedIds = (Catalog.services.map { it.id } + groups.keys)
             .distinct().filter { groups.containsKey(it) }
@@ -356,11 +422,11 @@ class MainActivity : ComponentActivity() {
         val selected = account.uuid == state.selectedUuid
         val frame = FrameLayout(this).apply {
             layoutParams = if (isLandscape()) {
-                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(62)).apply {
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(84)).apply {
                     bottomMargin = dp(6)
                 }
             } else {
-                LinearLayout.LayoutParams(dp(78), dp(62)).apply { marginEnd = dp(6) }
+                LinearLayout.LayoutParams(dp(84), dp(84)).apply { marginEnd = dp(6) }
             }
             background = rounded(
                 COLOR_PANEL2,
@@ -422,7 +488,7 @@ class MainActivity : ComponentActivity() {
             layoutParams = if (isLandscape()) {
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(44))
             } else {
-                LinearLayout.LayoutParams(dp(52), dp(62)).apply { marginEnd = dp(6) }
+                LinearLayout.LayoutParams(dp(56), dp(84)).apply { marginEnd = dp(6) }
             }
             background = rounded(COLOR_BG, COLOR_BORDER)
             isClickable = true
@@ -438,7 +504,7 @@ class MainActivity : ComponentActivity() {
                     bottomMargin = dp(6)
                 }
             } else {
-                LinearLayout.LayoutParams(dp(78), dp(62)).apply { marginEnd = dp(6) }
+                LinearLayout.LayoutParams(dp(84), dp(84)).apply { marginEnd = dp(6) }
             }
             background = rounded(COLOR_BG, COLOR_BORDER)
             alpha = 0.75f
@@ -453,7 +519,14 @@ class MainActivity : ComponentActivity() {
         contentContainer.removeAllViews()
         when (state.mode) {
             ViewMode.SINGLE -> {
-                val account = state.selected() ?: return
+                val visible = visibleAccounts()
+                val account = visible.firstOrNull { it.uuid == state.selectedUuid }
+                    ?: visible.firstOrNull()
+                if (account == null) {
+                    pool.setDisplayed(emptyList())
+                    contentContainer.addView(emptyListView())
+                    return
+                }
                 state.selectedUuid = account.uuid
                 pool.setDisplayed(listOf(account.uuid))
                 contentContainer.addView(pane(account, showPicker = false))
@@ -463,6 +536,22 @@ class MainActivity : ComponentActivity() {
             ViewMode.STACK -> renderStack()
             ViewMode.SURF -> renderSurf()
         }
+    }
+
+    private fun emptyListView(): View = text(
+        if (state.mailList == "botted") {
+            "🤖 BOTTED MAIL\nNo bot accounts yet. Tap a service in the rail to add one."
+        } else {
+            "👤 HUMAN MAIL\nNo human accounts in this list."
+        },
+        16f, COLOR_MUTED, bold = true
+    ).apply {
+        gravity = Gravity.CENTER
+        setPadding(dp(24), dp(24), dp(24), dp(24))
+        layoutParams = FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
+        )
     }
 
     private fun renderSurf() {
@@ -482,6 +571,7 @@ class MainActivity : ComponentActivity() {
         }
         bar.addView(iconView("surf-fed", 34))
         val addr = EditText(this).apply {
+            surfAddr = this
             setText(state.surfUrl)
             setSingleLine(true)
             setTextColor(COLOR_TEXT)
@@ -492,8 +582,16 @@ class MainActivity : ComponentActivity() {
         bar.addView(addr)
         fun go(raw: String) {
             val q = raw.trim()
+            if (q.startsWith("http://")) {
+                Toast.makeText(
+                    this,
+                    "http is not secure here, upgraded to https",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
             val url = when {
-                q.startsWith("http://") || q.startsWith("https://") -> q
+                q.startsWith("http://") -> "https://" + q.removePrefix("http://")
+                q.startsWith("https://") -> q
                 Regex("^[\\w-]+(\\.[\\w-]+)+.*").matches(q) -> "https://" + q
                 else -> "https://duckduckgo.com/?q=" + Uri.encode(q)
             }
@@ -508,6 +606,7 @@ class MainActivity : ComponentActivity() {
         bar.addView(smallButton("→") { pool.peek(SURF_UUID)?.let { if (it.canGoForward()) it.goForward() } })
         bar.addView(smallButton("↻") { pool.peek(SURF_UUID)?.reload() })
         bar.addView(smallButton("⌂") { go("https://www.fedpromptly.com/") })
+        bar.addView(smallButton("🧹 CLEAR") { confirmClearSurf() })
         column.addView(bar)
         val webView = pool.obtain(surfAccount)
         (webView.parent as? ViewGroup)?.removeView(webView)
@@ -521,6 +620,11 @@ class MainActivity : ComponentActivity() {
     private fun renderSplit(paneCount: Int) {
         ensurePanes(paneCount)
         val accounts = state.paneUuids.take(paneCount).mapNotNull { state.account(it) }
+        if (accounts.isEmpty()) {
+            pool.setDisplayed(emptyList())
+            contentContainer.addView(emptyListView())
+            return
+        }
         pool.setDisplayed(accounts.map { it.uuid })
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -547,10 +651,11 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun ensurePanes(paneCount: Int) {
-        state.paneUuids.retainAll(state.accounts.map { it.uuid }.toSet())
+        val visible = visibleAccounts()
+        state.paneUuids.retainAll(visible.map { it.uuid }.toSet())
         // Selected account first, then the rest in rail order.
         val preferred = listOfNotNull(state.selectedUuid) +
-            state.accounts.map { it.uuid }
+            visible.map { it.uuid }
         preferred.distinct().forEach { uuid ->
             if (state.paneUuids.size >= paneCount) return@forEach
             if (uuid !in state.paneUuids) state.paneUuids += uuid
@@ -581,7 +686,7 @@ class MainActivity : ComponentActivity() {
                 "Split 2-3 keeps webviews live; a full live stack gets heavy and slow.",
             12f, COLOR_MUTED
         ).apply { setPadding(0, 0, 0, dp(10)) })
-        state.accounts.forEach { account ->
+        visibleAccounts().forEach { account ->
             column.addView(stackCard(account))
         }
         scroll.addView(column)
@@ -648,6 +753,9 @@ class MainActivity : ComponentActivity() {
                 selectAccount(account, openSingle = true)
             })
         }
+        header.addView(smallButton(darkPrefLabel(account)) {
+            cycleDarkPref(account)
+        })
         header.addView(smallButton("↻") { pool.peek(account.uuid)?.reload() })
         header.addView(text("✎", 18f, COLOR_MUTED).apply {
             setPadding(dp(8), dp(4), dp(8), dp(4))
@@ -661,14 +769,70 @@ class MainActivity : ComponentActivity() {
         webView.layoutParams = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
         )
+        webView.setOnTouchListener { _, _ ->
+            lastTouchedUuid = account.uuid
+            false
+        }
         column.addView(webView)
         return column
+    }
+
+    private fun darkPrefLabel(account: Account): String =
+        "🌙 " + account.darkPref.uppercase()
+
+    private fun cycleDarkPref(account: Account) {
+        val i = DARK_PREFS.indexOf(account.darkPref.lowercase())
+        account.darkPref = DARK_PREFS[(i + 1) % DARK_PREFS.size]
+        pool.applyDarkToAll()
+        Toast.makeText(
+            this,
+            "${account.label} dark: ${account.darkPref.uppercase()} " +
+                "(Auto = native/algorithmic, Dark = forced invert, Off = provider colors)",
+            Toast.LENGTH_SHORT
+        ).show()
+        renderAll()
+    }
+
+    private fun confirmClearSurf() {
+        AlertDialog.Builder(this)
+            .setTitle("Clear Surf Fed history and cookies?")
+            .setMessage(
+                "This wipes the Surf Fed browsing profile: cookies, " +
+                    "storage, and history. Mail accounts are not touched."
+            )
+            .setPositiveButton("Clear") { _, _ ->
+                val wiped = pool.wipeAccount(SURF_UUID)
+                state.surfUrl = "https://www.fedpromptly.com/"
+                pool.surfStartUrl = state.surfUrl
+                Toast.makeText(
+                    this,
+                    if (wiped) "Surf Fed history and cookies cleared"
+                    else "Surf Fed profile could not be verified wiped on this WebView",
+                    Toast.LENGTH_LONG
+                ).show()
+                renderAll()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun onWebNavigate(uuid: String, url: String) {
+        if (uuid != SURF_UUID) return
+        if (!url.startsWith("https://")) return
+        state.surfUrl = url
+        pool.surfStartUrl = url
+        val addr = surfAddr
+        if (addr != null && !addr.isFocused && addr.text.toString() != url) {
+            addr.setText(url)
+        }
+        Store.save(this, state)
     }
 
     // ---------- actions ----------
 
     private fun selectAccount(account: Account, openSingle: Boolean = false) {
         state.selectedUuid = account.uuid
+        lastTouchedUuid = account.uuid
         if (openSingle) state.mode = ViewMode.SINGLE
         if (state.mode == ViewMode.SPLIT2 || state.mode == ViewMode.SPLIT3) {
             // Rail pick loads into the first pane.
@@ -714,8 +878,18 @@ class MainActivity : ComponentActivity() {
                 if (state.accounts.size <= 1) {
                     Toast.makeText(this, "Keep at least one account", Toast.LENGTH_SHORT).show()
                 } else {
-                    pool.destroy(account.uuid)
+                    val wiped = pool.wipeAccount(account.uuid)
                     state.accounts.remove(account)
+                    Toast.makeText(
+                        this,
+                        if (wiped) {
+                            "Deleted ${account.label} and wiped its signed-in session"
+                        } else {
+                            "Deleted ${account.label}, but its session could not be " +
+                                "verified wiped on this WebView"
+                        },
+                        Toast.LENGTH_LONG
+                    ).show()
                     state.paneUuids.remove(account.uuid)
                     if (state.selectedUuid == account.uuid) {
                         state.selectedUuid = state.accounts.firstOrNull()?.uuid
@@ -728,13 +902,14 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun showPanePicker(paneIndex: Int) {
-        val labels = state.accounts.map {
+        val visible = visibleAccounts()
+        val labels = visible.map {
             "${it.label} — ${it.service().name}"
         }.toTypedArray()
         AlertDialog.Builder(this)
             .setTitle("Put which account in this pane?")
             .setItems(labels) { _, which ->
-                val chosen = state.accounts[which]
+                val chosen = visible[which]
                 // If it is already in another pane, swap panes.
                 val otherIndex = state.paneUuids.indexOf(chosen.uuid)
                 if (otherIndex >= 0 && otherIndex != paneIndex &&
@@ -756,24 +931,79 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun showAddServiceDialog() {
-        val names = (Catalog.services.map { it.name } +
-            Catalog.forwarding.map { "${it.name} (forwarding only)" } +
-            listOf("Custom webmail URL...")).toTypedArray()
-        AlertDialog.Builder(this)
-            .setTitle("Add mail service")
-            .setItems(names) { _, which ->
-                when {
-                    which < Catalog.services.size ->
-                        addSubAccount(Catalog.services[which])
-                    which < Catalog.services.size + Catalog.forwarding.size ->
-                        showForwardingDialog(
-                            Catalog.forwarding[which - Catalog.services.size]
-                        )
-                    else -> showCustomUrlDialog()
+        // Searchable picker over the full catalog in the current
+        // list: human mode shows human mailboxes + forwarding-only,
+        // botted mode shows only botted services. The two lists
+        // never mix in the picker either.
+        val bottedMode = state.mailList == "botted"
+        val entries = mutableListOf<Pair<String, () -> Unit>>()
+        if (bottedMode) {
+            Catalog.botted.forEach { service ->
+                entries += "${service.name}  [${service.group}]" to { addSubAccount(service) }
+            }
+        } else {
+            Catalog.services.forEach { service ->
+                entries += "${service.name}  [${service.group}]" to { addSubAccount(service) }
+            }
+            Catalog.forwarding.forEach { service ->
+                entries += "${service.name} (forwarding only, no mailbox)" to {
+                    showForwardingDialog(service)
                 }
             }
+            entries += "Custom webmail URL..." to { showCustomUrlDialog() }
+        }
+
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(8), dp(16), dp(0))
+        }
+        val search = EditText(this).apply {
+            hint = "Search ${Catalog.totalCount} services..."
+            setSingleLine(true)
+        }
+        val listView = ListView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(420)
+            )
+        }
+        container.addView(search)
+        container.addView(listView)
+
+        var filtered: List<Pair<String, () -> Unit>> = entries
+        val adapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_list_item_1,
+            filtered.map { it.first }.toMutableList()
+        )
+        listView.adapter = adapter
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(
+                if (bottedMode) "Add botted service (AI agents / disposable)"
+                else "Add mail service (${Catalog.services.size} human + ${Catalog.forwarding.size} forwarding)"
+            )
+            .setView(container)
             .setNegativeButton("Cancel", null)
-            .show()
+            .create()
+
+        listView.setOnItemClickListener { _, _, position, _ ->
+            val action = filtered.getOrNull(position)?.second
+            dialog.dismiss()
+            action?.invoke()
+        }
+        search.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                val q = s?.toString()?.trim()?.lowercase() ?: ""
+                filtered = if (q.isBlank()) entries
+                else entries.filter { it.first.lowercase().contains(q) }
+                adapter.clear()
+                adapter.addAll(filtered.map { it.first })
+                adapter.notifyDataSetChanged()
+            }
+            override fun afterTextChanged(s: Editable?) {}
+        })
+        dialog.show()
     }
 
     private fun showCustomUrlDialog() {

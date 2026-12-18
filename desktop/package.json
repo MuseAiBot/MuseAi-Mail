@@ -52,8 +52,8 @@
   },
   "description": "All your mail services in one clean webview frame. No ads, no bloat, no subscription begging.",
   "devDependencies": {
-    "electron": "^35.2.0",
-    "electron-builder": "^25.1.8"
+    "electron": "35.2.0",
+    "electron-builder": "25.1.8"
   },
   "license": "MIT",
   "main": "main.js",
@@ -67,5 +67,5 @@
     "start": "electron .",
     "test": "node --test tests/core.test.js"
   },
-  "version": "0.2.0"
+  "version": "0.2.1"
 }

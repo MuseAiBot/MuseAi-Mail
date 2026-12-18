@@ -88,15 +88,21 @@ raises the cap, it must prove the memory cost on real hardware first.
 
 ## Service catalog
 
-`services.json` at the repo root is the built-in catalog: 65 entries
-(59 mailbox/disposable + 6 forwarding-only) with `id, name, group,
-webmailUrl, loginUrl, color, initials, forwardingOnly, notes` and optional
-`domains, status, custom`. The full researched list behind it is
+`services.json` at the repo root is the built-in catalog: 71 entries
+(61 mailbox/disposable + 6 forwarding-only + 4 AI-agent/botted) with `id, name, group,
+webmailUrl, loginUrl, color, initials, forwardingOnly, notes,
+lastVerified, loginRisk` and optional `domains, status, custom`.
+`lastVerified` is the catalog-review date, not proof a provider allows
+webview sign-in; `loginRisk` says the known risk plainly (Google webview
+block, public inbox, API with no inbox, forwarding with no mailbox).
+`desktop/src/catalog.json` is a byte-identical copy. Android assets
+currently carry icons only; shipping the same catalog JSON in the APK is
+the parity fix, so both platforms offer the same 71. The full researched list behind it is
 [EMAIL-SERVICES.md](EMAIL-SERVICES.md): 583 gross rows across big webmail,
 privacy, disposable, self-hosted/clients, forwarding, business, ISP, and
 regional mail. Gross rows, not unique services; overlap is intentional.
 
-Custom add-by-URL covers everything not in the 65 presets, so all services
+Custom add-by-URL covers everything not in the 71 presets, so all services
 are allowed without shipping 583 presets. See
 [ADDING-A-SERVICE.md](ADDING-A-SERVICE.md).
 
@@ -156,13 +162,30 @@ What that means in practice:
   show the provider's refusal page as-is and label it, not hide it.
 - This risk is the price of the webview design, and the design is still
   right: it is the only way one clean frame covers Gmail, Proton, Tuta,
-  HEY, ISP mail, and regional webmail without building 65 protocol clients.
+  HEY, ISP mail, and regional webmail without building 71 protocol clients.
   But nobody should download this app believing Google has promised to
   allow it forever. It has not.
 
 QA must test real sign-in per provider on real hardware and record the
 result per release. See [QA-CHECKLIST.md](QA-CHECKLIST.md). A provider that
 blocks sign-in gets named in the release notes, not discovered by users.
+
+## Dark, themes, Surf Fed, BOTTED MAIL (v0.2.x)
+
+- Dark mode covers every instance by default, blue-tinted invert, with a
+  per-account opt-out so already-dark providers are not inverted to light.
+- Gradient dynamic themes: blue default, violet, teal, sunset.
+- Surf Fed is a browse tab in its own isolated session, address/search,
+  back/forward/reload, home to FedPromptly. It never shares a mail
+  session, and its browsing state is clearable.
+- BOTTED MAIL swaps the human list for the AI agents list, labelled not
+  human mail, in rail, picker, split, and stack alike. Resend and
+  Mailgun are sending APIs with no inbox and are labelled that way.
+- Desktop keyboard shortcuts switch accounts/views; both platforms check
+  GitHub Releases for updates in-app.
+- Planned: MuseAi-Mail as a tab inside Muse Number Three Plus Three, so
+  mail, social, Muses, and Surf Fed browsing live in one app. Same
+  isolated-session rules apply inside the tab.
 
 ## What is deliberately not built
 

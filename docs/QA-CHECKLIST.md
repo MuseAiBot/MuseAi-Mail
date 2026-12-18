@@ -106,7 +106,7 @@ inbox in a public place; mock or signed-out states for anything published.
 ## 3. Cross-platform and catalog checks
 
 - [ ] `services.json` validates against `services.schema.json`; count
-      field matches the actual number of entries (65 at v0.1.0).
+      field matches the actual number of entries (71 at v0.2.1), and desktop/src/catalog.json is byte-identical to services.json.
 - [ ] Every built-in `webmailUrl` opened clean on desktop and Android;
       redirect target recorded, especially legacy/migrating entries:
       NetZero, Terra, Virgin Media (Junara), Xfinity (Yahoo phases), Cox
@@ -122,6 +122,30 @@ inbox in a public place; mock or signed-out states for anything published.
       on both platforms.
 - [ ] No ads, no tracking prompt, no subscription begging anywhere in the
       shell. Provider pages doing provider things is recorded, not hidden.
+
+## 3b. v0.2.1 fix-batch checks
+
+- [ ] Desktop Surf Fed opens and loads FedPromptly; address/search,
+      back/forward/reload/home work; no blank pane.
+- [ ] Android delete sub-account, re-add same service: starts signed
+      out. Deleted session does not resurrect.
+- [ ] Android profile failure fails closed with a visible error, never a
+      silent shared cookie jar between HUN and TAT.
+- [ ] Phishing-style external link inside mail does not replace the
+      inbox pane on Android or desktop; pane header shows live URL.
+- [ ] BOTTED MAIL: botted accounts absent from human list, picker,
+      split, and stack on both platforms; human accounts absent from
+      botted mode; banner reads not human mail.
+- [ ] Per-account dark opt-out: already-dark provider stays dark, other
+      accounts stay dark-mode covered, choice survives restart.
+- [ ] Update check on an older build shows the new version; Android
+      shows the signing-key warning before download.
+- [ ] Desktop keyboard shortcuts switch accounts/views, toggle dark,
+      swap botted/human; shortcut list visible in app.
+- [ ] Android Back in Surf Fed goes back in Surf, not hidden mail;
+      rotation keeps panes and compose drafts.
+- [ ] Google Workspace and Microsoft 365 entries open their work sign-in
+      pages; Resend/Mailgun labelled sending API, no inbox.
 
 ## 4. Release recording
 

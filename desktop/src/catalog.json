@@ -2,7 +2,7 @@
   "$schema": "./services.schema.json",
   "version": 1,
   "generated": "2026-12-17",
-  "count": 65,
+  "count": 71,
   "groups": [
     "big-webmail",
     "privacy",
@@ -11,7 +11,8 @@
     "business",
     "isp",
     "forwarding",
-    "custom"
+    "custom",
+    "ai-agents-botted"
   ],
   "services": [
     {
@@ -23,13 +24,15 @@
       "color": "#EA4335",
       "initials": "GM",
       "forwardingOnly": false,
-      "notes": "Google account; Workspace same entry",
+      "notes": "Personal Google account; work accounts use the Google Workspace entry",
       "domains": [
         "gmail.com",
         "googlemail.com"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "high-google-webview-block-possible"
     },
     {
       "id": "outlook",
@@ -40,7 +43,7 @@
       "color": "#0078D4",
       "initials": "OL",
       "forwardingOnly": false,
-      "notes": "Microsoft account; Hotmail/Live/MSN same",
+      "notes": "Personal Microsoft account; Hotmail/Live/MSN same. Work accounts use Microsoft 365 entry",
       "domains": [
         "outlook.com",
         "hotmail.com",
@@ -48,7 +51,9 @@
         "msn.com"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "medium-provider-may-challenge-webview"
     },
     {
       "id": "yahoo",
@@ -66,7 +71,9 @@
         "rocketmail.com"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "medium-provider-may-challenge-webview"
     },
     {
       "id": "icloud",
@@ -84,7 +91,9 @@
         "mac.com"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "medium-provider-may-challenge-webview"
     },
     {
       "id": "aol",
@@ -101,7 +110,9 @@
         "verizon.net"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "proton",
@@ -119,7 +130,9 @@
         "protonmail.com"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "tuta",
@@ -136,7 +149,9 @@
         "tutanota.com"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "fastmail",
@@ -153,7 +168,9 @@
         "fastmail.fm"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "zoho",
@@ -170,7 +187,41 @@
         "zoho.com"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
+    },
+    {
+      "id": "google-workspace",
+      "name": "Google Workspace",
+      "group": "business",
+      "webmailUrl": "https://mail.google.com/",
+      "loginUrl": "https://accounts.google.com/",
+      "color": "#4285F4",
+      "initials": "GW",
+      "forwardingOnly": false,
+      "notes": "Work/school Google account; admin policy may block webview sign-in",
+      "domains": [],
+      "status": "active",
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "high-google-webview-block-possible"
+    },
+    {
+      "id": "microsoft-365",
+      "name": "Microsoft 365",
+      "group": "business",
+      "webmailUrl": "https://outlook.office.com/mail/",
+      "loginUrl": "https://login.microsoftonline.com/",
+      "color": "#0078D4",
+      "initials": "M365",
+      "forwardingOnly": false,
+      "notes": "Work/school Microsoft account, Outlook on the web; separate from personal Outlook",
+      "domains": [],
+      "status": "active",
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "medium-provider-may-challenge-webview"
     },
     {
       "id": "gmx",
@@ -189,7 +240,9 @@
         "gmx.us"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "web-de",
@@ -205,7 +258,9 @@
         "web.de"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "mail-com",
@@ -224,7 +279,9 @@
         "post.com"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "yandex",
@@ -242,7 +299,9 @@
         "ya.ru"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "mail-ru",
@@ -261,7 +320,9 @@
         "list.ru"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "qq",
@@ -279,7 +340,9 @@
         "vip.qq.com"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "netease-163",
@@ -297,7 +360,9 @@
         "yeah.net"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "naver",
@@ -313,7 +378,9 @@
         "naver.com"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "daum",
@@ -330,7 +397,9 @@
         "hanmail.net"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "kakao",
@@ -346,7 +415,9 @@
         "kakao.com"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "rediff",
@@ -363,7 +434,9 @@
         "rediff.com"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "libero",
@@ -381,7 +454,9 @@
         "inwind.it"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "orange",
@@ -398,7 +473,9 @@
         "wanadoo.fr"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "seznam",
@@ -416,7 +493,9 @@
         "post.cz"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "wp",
@@ -434,7 +513,9 @@
         "tlen.pl"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "onet",
@@ -452,7 +533,9 @@
         "vp.pl"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "interia",
@@ -470,7 +553,9 @@
         "int.pl"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "ukr-net",
@@ -486,7 +571,9 @@
         "ukr.net"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "abv",
@@ -504,7 +591,9 @@
         "dir.bg"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "freemail-hu",
@@ -521,7 +610,9 @@
         "citromail.hu"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "sapo",
@@ -538,7 +629,9 @@
         "meo.pt"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "terra",
@@ -554,7 +647,9 @@
         "terra.com.br"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "uol",
@@ -571,7 +666,9 @@
         "bol.com.br"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "mailinator",
@@ -587,7 +684,9 @@
         "mailinator.com"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "public-inbox"
     },
     {
       "id": "temp-mail",
@@ -601,7 +700,9 @@
       "notes": "Timed disposable, no signup; label PUBLIC/temporary",
       "domains": [],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "public-inbox"
     },
     {
       "id": "guerrilla",
@@ -619,7 +720,9 @@
         "grr.la"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "public-inbox"
     },
     {
       "id": "yopmail",
@@ -636,7 +739,9 @@
         "yopmail.fr"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "public-inbox"
     },
     {
       "id": "hey",
@@ -652,7 +757,9 @@
         "hey.com"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "mailfence",
@@ -668,7 +775,9 @@
         "mailfence.com"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "posteo",
@@ -685,7 +794,9 @@
         "posteo.net"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "startmail",
@@ -701,7 +812,9 @@
         "startmail.com"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "hushmail",
@@ -718,7 +831,9 @@
         "hush.com"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "runbox",
@@ -735,7 +850,9 @@
         "runbox.no"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "mailbox-org",
@@ -751,7 +868,9 @@
         "mailbox.org"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "disroot",
@@ -767,7 +886,9 @@
         "disroot.org"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "riseup",
@@ -783,7 +904,9 @@
         "riseup.net"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "inbox-lv",
@@ -802,7 +925,9 @@
         "mail.ee"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "mailo",
@@ -818,7 +943,9 @@
         "mailo.com"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "lycos",
@@ -834,7 +961,9 @@
         "lycos.com"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "earthlink",
@@ -852,7 +981,9 @@
         "peoplepc.com"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "juno",
@@ -868,7 +999,9 @@
         "juno.com"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "netzero",
@@ -885,7 +1018,9 @@
         "netzero.com"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "bt",
@@ -903,7 +1038,9 @@
         "talk21.com"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "sky",
@@ -919,7 +1056,9 @@
         "sky.com"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "virgin",
@@ -937,7 +1076,9 @@
         "blueyonder.co.uk"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "talktalk",
@@ -954,7 +1095,9 @@
         "tiscali.co.uk"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "xfinity",
@@ -970,7 +1113,9 @@
         "comcast.net"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "att",
@@ -989,7 +1134,9 @@
         "prodigy.net"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "spectrum",
@@ -1009,7 +1156,9 @@
         "roadrunner.com"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "cox",
@@ -1025,7 +1174,9 @@
         "cox.net"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "cloudflare-routing",
@@ -1039,7 +1190,9 @@
       "notes": "FORWARDING ONLY no mailbox, no login-with-Cloudflare inbox; manage under domain > Email Routing",
       "domains": [],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "none-no-mailbox"
     },
     {
       "id": "simplelogin",
@@ -1053,7 +1206,9 @@
       "notes": "Alias forwarding to real inbox; Proton-owned",
       "domains": [],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "none-no-mailbox"
     },
     {
       "id": "addy",
@@ -1067,7 +1222,9 @@
       "notes": "Alias forwarding, ex-AnonAddy",
       "domains": [],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "none-no-mailbox"
     },
     {
       "id": "duckduckgo",
@@ -1083,7 +1240,9 @@
         "duck.com"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "none-no-mailbox"
     },
     {
       "id": "firefox-relay",
@@ -1099,7 +1258,9 @@
         "mozmail.com"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "none-no-mailbox"
     },
     {
       "id": "icloud-hide",
@@ -1113,7 +1274,9 @@
       "notes": "iCloud+ aliases forward to iCloud Mail; manage in Apple/iCloud settings",
       "domains": [],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "none-no-mailbox"
     },
     {
       "id": "agentmail",
@@ -1129,7 +1292,9 @@
         "agentmail.to"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "atomicmail",
@@ -1145,7 +1310,9 @@
         "atomicmail.ai"
       ],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "unverified"
     },
     {
       "id": "resend",
@@ -1156,10 +1323,12 @@
       "color": "#111827",
       "initials": "RS",
       "forwardingOnly": false,
-      "notes": "BOTTED MAIL: transactional sending API for apps/agents, no human inbox",
+      "notes": "BOTTED MAIL: sending API only, no inbox. Dashboard/API keys, not a mailbox; never screenshot keys",
       "domains": [],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "api-no-inbox"
     },
     {
       "id": "mailgun",
@@ -1170,10 +1339,12 @@
       "color": "#c3002f",
       "initials": "MG",
       "forwardingOnly": false,
-      "notes": "BOTTED MAIL: sending/receiving API for apps/agents, no human inbox",
+      "notes": "BOTTED MAIL: sending/receiving API only, no inbox. Dashboard/API keys, not a mailbox; never screenshot keys",
       "domains": [],
       "status": "active",
-      "custom": false
+      "custom": false,
+      "lastVerified": "2026-12-17",
+      "loginRisk": "api-no-inbox"
     }
   ],
   "customServiceTemplate": {
@@ -1188,6 +1359,8 @@
     "notes": "User-added by URL; any service allowed",
     "domains": [],
     "status": "custom",
-    "custom": true
+    "custom": true,
+    "lastVerified": "2026-12-17",
+    "loginRisk": "unverified"
   }
 }

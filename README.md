@@ -4,7 +4,7 @@
 
 Clean webview mail app for desktop and Android. Every mail service in its own isolated webview, sub-accounts GM1/GM2 renamed HUN/TAT, split 2/3 view. No ads, no bloat, no subscription begging.
 
-Status: v0.1.0, desktop + Android. Images in this README are mock frames of the approved design, not screenshots of real inboxes.
+Status: v0.2.1, desktop + Android. 71 built-in services, dark mode on every instance, gradient themes, Surf Fed browse tab, and a BOTTED MAIL list kept separate from human mail. Images in this README are mock frames of the approved design, not screenshots of real inboxes.
 
 ## Why
 
@@ -23,7 +23,7 @@ MuseAi-Mail is the same proven frame done clean, like Muse Number Three Plus Thr
 - The **pencil icon in the upper right corner** of the sub-account icon renames it to match your emails, like **HUN** and **TAT**.
 - Every sub-account is an **isolated webview session**, signed in separately. HUN and TAT never share cookies or storage.
 
-## Views: Single, Split 2, Split 3, Stack
+## Views: Single, Split 2, Split 3, Stack, Surf Fed
 
 ![Single view, split 3 view, and stack view compared side by side](docs/images/03-split3-stack-single.png)
 
@@ -31,6 +31,9 @@ MuseAi-Mail is the same proven frame done clean, like Muse Number Three Plus Thr
 - **Split 2** — two accounts at once, for example HUN on top and TAT below.
 - **Split 3** — three accounts at once.
 - **Stack** — every account as a wide band stacked down the page, scrollable, for glancing.
+- **Surf Fed** — browse the web inside the app: address/search bar, back/forward/reload, home to FedPromptly, in its own isolated session.
+- **Dark mode on every instance**, blue-tinted, on by default, with a per-account opt-out for providers that already have real dark mode. Gradient dynamic themes: blue default, violet, teal, sunset.
+- **Keyboard shortcuts** for switching accounts and views, and an in-app **update check** against GitHub Releases so a fix does not need a manual hunt for the download.
 
 Honest limit: **2–3 live webviews max** in split view. A real Gmail, Outlook, or Yahoo webview is a whole heavy website with its own scroll. More than 2–3 live at once gets heavy and slow, especially on Android. Split is for working, stack is for glancing, single is full screen.
 
@@ -40,10 +43,10 @@ Honest limit: **2–3 live webviews max** in split view. A real Gmail, Outlook, 
 
 Downloads are on [GitHub Releases](https://github.com/MuseAiBot/MuseAi-Mail/releases):
 
-- Windows installer: `MuseAi-Mail-Setup-0.1.0.exe`
-- Windows portable build (no install)
-- Linux: AppImage
-- Android: APK
+- Windows installer: `MuseAi-Mail-Setup-0.2.1.exe`
+- Windows portable build: `MuseAi-Mail-Portable-0.2.1.exe` (no install)
+- Linux: `MuseAi-Mail-0.2.1.AppImage`
+- Android: `MuseAi-Mail-0.2.1-debug.apk` (sideload, debug-signed for now)
 
 SHA-256 hashes for every file are published **in the release notes** — copy the hash from the release and verify your download against it. Hashes are not typed into this README, so they can never go stale here. If a build is unsigned, Windows SmartScreen or Android sideload warnings may appear; that is stated plainly in the release notes when it applies.
 
@@ -51,15 +54,23 @@ SHA-256 hashes for every file are published **in the release notes** — copy th
 
 ![Service rail with thirteen mail services and dashed forwarding only entries at the bottom](docs/images/05-services-rail.png)
 
-**65 mail services are built in**, and you can **add any other service by URL** — if it has a webmail page, it can live in the rail.
+**71 mail services are built in** (61 mailbox/disposable, 6 forwarding-only, 4 AI-agent/botted), and you can **add any other service by URL** — if it has a webmail page, it can live in the rail.
 
 The built-in list was picked from a researched list of **583 gross rows** across big webmail (85), privacy/encrypted (22), disposable/temp (38), self-hosted servers and clients (76), domain/forwarding (44), business/workspace (61), and ISP/regional mail (237). Gross rows means services counted in every group they belong to, not 583 unique services.
 
-In the rail at launch: Gmail, Outlook, Yahoo, iCloud, Proton, Tuta, Fastmail, Zoho, GMX, Mail.com, Yandex, Mailinator, AOL, and more in the service picker.
+In the rail: Gmail, Google Workspace, Outlook, Microsoft 365, Yahoo, iCloud, Proton, Tuta, Fastmail, Zoho, GMX, Mail.com, Yandex, Mailinator, AOL, and more in the service picker. Each catalog entry carries a `lastVerified` catalog-review date and a `loginRisk` note; a review date is not a promise that a provider allows webview sign-in, Gmail above all.
 
 ### Forwarding-only means no mailbox
 
 Cloudflare Email Routing, SimpleLogin, Addy.io, DuckDuckGo Email Protection, Firefox Relay, and iCloud Hide My Email are **forwarding/alias services**. They have no inbox to open — mail lands in a destination mailbox. MuseAi-Mail labels them **forwarding only** and links to their management pages. It never fakes an inbox tile for them, and there is no login-with-Cloudflare mailbox.
+
+### BOTTED MAIL is not human mail
+
+One button swaps the human mail list for the AI agents list, labelled **BOTTED MAIL, AI AGENTS ONLY, NOT HUMAN MAIL**, and swaps back to the original human list. Agent inboxes (AgentMail, Atomic Mail Agentic) sit there with public disposable mail. Resend and Mailgun are labelled honestly as **sending APIs with no inbox**: dashboards and API keys, not mailboxes. Botted accounts never mix into the human list, picker, split, or stack. Public disposable inboxes can be read by anyone who knows the address; never use one for private codes.
+
+## One app for mail, social, Muses, and the web
+
+MuseAi-Mail is planned as a tab inside **Muse Number Three Plus Three**, so mail, social, your Muses, and Surf Fed web browsing live in one app instead of four windows. The standalone desktop and Android builds stay the same clean frame either way.
 
 ## How it works
 
@@ -97,11 +108,15 @@ npm start
 
 ## Roadmap
 
+- MuseAi-Mail as a tab inside Muse Number Three Plus Three: mail, social, Muses, and Surf Fed in one app
 - Service picker search across the researched list, forwarding-only always labelled
-- Unread badges per sub-account, with per-provider limits stated honestly
-- Session wipe per sub-account
-- Split-view polish on Android, themes beyond dark neon (dark stays default)
+- Real notifications and unread that stays fresh, with per-provider limits stated honestly
 - Real desktop + Android screenshots replacing the mock images above
+- Stable Android release signing and Windows code signing, so installs stop warning
+
+## Support
+
+MuseAi-Mail is free and clean: no ads, no subscription begging, no popups asking for money. If it earns a place in your day and you want to support the work, the quiet routes are the [FedPromptly shop](https://www.fedpromptly.com/shop) and [GitHub Sponsors](https://github.com/sponsors/MuseAiBot). That is the whole pitch; the app will not nag you about it.
 
 ## Contributing / Security / License
 
@@ -111,4 +126,4 @@ npm start
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md). Latest: v0.1.0, 2026-12-17.
+See [CHANGELOG.md](CHANGELOG.md). Latest: v0.2.1, 2026-12-17.
